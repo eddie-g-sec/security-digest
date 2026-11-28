@@ -1,0 +1,441 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Security Digest — 2026-11-28</title>
+<style>
+@font-face {
+    font-family: 'Mando';
+    src: local('Mando'), url("/media/mandaloretitle.ttf");
+    font-display: swap;
+}
+
+:root {
+    --bg: #181a1b;
+    --surface: rgba(24, 26, 27, 0.6);
+    --surface-2: rgba(255, 255, 255, 0.05);
+    --border: rgba(255, 255, 255, 0.08);
+    --text: #ffffff;
+    --text-dim: rgba(255, 255, 255, 0.65);
+    --text-faint: rgba(255, 255, 255, 0.45);
+    --link: #cce6ff;
+    --sev-critical: #d84a43;
+    --sev-high: #FFA94D;
+    --sev-medium: #FFD43B;
+    --sev-low: #7C8B9A;
+    --sev-unscored: #6B7C93;
+    --row-security: #43d854;
+    --row-breach: #FF8A5B;
+    --row-devsecops: #B98EFF;
+    --row-cloud: #5EA8FF;
+    --mono: "Monaco", "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
+    --display: 'Mando', "Monaco", "SF Mono", Menlo, Consolas, monospace;
+    --shadow-card: 0 0 5px 0 rgba(0, 0, 0, 0.7), 0 6px 20px 0 rgba(0, 0, 0, 0.7);
+    --glow-col: 0 0 2.5px 0 rgba(255, 255, 255, 0.7), 0 3px 10px 0 rgba(255, 255, 255, 0.7);
+}
+
+* { box-sizing: border-box; }
+
+html {
+    margin: 0;
+    padding: 0;
+    background: var(--bg);
+    scroll-behavior: smooth;
+}
+html::before {
+    content: ""; position: fixed; left: 0; top: 0; width: 100%; height: 100vh; height: 100lvh;
+    background-image: linear-gradient(rgba(24, 26, 27, .6), rgba(24, 26, 27, .6)), url("/media/grid2.png");
+    background-position: center bottom; background-size: cover; background-repeat: no-repeat;
+    z-index: -1; pointer-events: none; transform: translateZ(0);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    * { transition: none !important; animation: none !important; }
+}
+
+::selection {
+    background: rgb(204, 230, 255);
+    color: black;
+}
+
+body {
+    font-family: var(--mono);
+    max-width: 1760px;
+    margin: 0 auto;
+    padding: 0 1.25rem 4rem;
+    line-height: 1.6;
+    color: var(--text);
+    background: transparent;
+    font-size: 14px;
+    overflow-x: hidden;
+    overflow-x: clip;
+}
+
+.text-section, .news-column, .media-panel, .audio-card { overflow-wrap: anywhere; }
+
+hr {
+    box-shadow: 0 2px 5px 0 rgba(0, 0, 0, 0.7), 0 6px 20px 0 rgba(0, 0, 0, 0.7);
+}
+
+/* header */
+
+.page-header {
+    padding: 2.5rem 0 1.5rem;
+    margin-bottom: 1rem;
+    text-align: center;
+    animation: slide-in-top 0.8s ease both;
+}
+.page-header .eyebrow {
+    font-family: var(--mono);
+    font-size: 0.72rem;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--text-faint);
+    margin: 0 0 0.5rem;
+}
+h1 {
+    font-family: var(--display);
+    font-size: 2rem;
+    font-weight: normal;
+    margin: 0 0 0.35rem;
+    letter-spacing: 0.04em;
+}
+.page-header .meta { color: var(--text-dim); font-size: 0.8rem; margin: 0; }
+.back-link {
+    display: inline-block; margin: 1rem 0 0; color: var(--text-dim);
+    font-family: var(--mono); font-size: 0.8rem; text-decoration: none;
+    transition: color 0.3s;
+}
+.back-link:hover { color: var(--text); text-decoration: underline; }
+
+/* nav */
+
+.quick-nav {
+    position: sticky; top: 0; z-index: 10;
+    display: flex; justify-content: center; gap: 0.25rem; flex-wrap: wrap;
+    background: rgba(24, 26, 27, 0.94);
+    backdrop-filter: blur(6px);
+    padding: 0.6rem 0;
+    margin-bottom: 2rem;
+    animation: fadeIn 2s ease both;
+}
+.quick-nav a {
+    font-family: var(--mono);
+    font-size: 0.8rem;
+    color: white;
+    text-decoration: none;
+    padding: 0.25em 0.7em;
+    border-radius: 0.25em;
+    background: transparent;
+    transition: all 0.4s ease;
+}
+.quick-nav a:hover { color: black; background: whitesmoke; }
+
+/* section headers */
+
+.row-header {
+    display: flex; align-items: center; gap: 0.7rem;
+    margin: 3.5rem 0 1rem; scroll-margin-top: 4.5rem;
+    animation: float-in-left 0.8s ease both;
+}
+.row-header .dot { width: 8px; height: 8px; border-radius: 50%; flex: none; }
+.row-header h2 {
+    margin: 0; font-family: var(--display); font-size: 1.2rem; font-weight: normal;
+    letter-spacing: 0.08em; color: var(--text); border: none; padding: 0;
+}
+.row-header .count { font-family: var(--mono); font-size: 0.72rem; color: var(--text-faint); }
+.row-security .dot { background: var(--row-security); box-shadow: 0 0 6px var(--row-security); }
+.row-breach .dot { background: var(--row-breach); box-shadow: 0 0 6px var(--row-breach); }
+.row-devsecops .dot { background: var(--row-devsecops); box-shadow: 0 0 6px var(--row-devsecops); }
+.row-cloud .dot { background: var(--row-cloud); box-shadow: 0 0 6px var(--row-cloud); }
+
+/* news columns */
+
+.news-grid-wrapper {
+    overflow-x: auto; -webkit-overflow-scrolling: touch;
+    margin: 0 0 1rem; padding: 0.75rem 0 1.5rem 40px;
+    scrollbar-width: thin; scrollbar-color: rgba(255, 255, 255, 0.15) transparent;
+    -webkit-mask-image: linear-gradient(to right, transparent 0, #000 40px, #000 calc(100% - 40px), transparent 100%);
+    mask-image: linear-gradient(to right, transparent 0, #000 40px, #000 calc(100% - 40px), transparent 100%);
+}
+.news-grid {
+    display: grid; grid-auto-flow: column; grid-auto-columns: 290px;
+    gap: 1.25rem; width: max-content; padding-right: 40px;
+}
+.news-column {
+    position: relative;
+    min-width: 0; display: flex; flex-direction: column; max-height: 560px;
+    background: var(--surface); border: 1px solid rgba(255, 255, 255, 0.12);
+    border-radius: 1em; overflow: hidden;
+    box-shadow: var(--shadow-card);
+    animation: float-in-left 0.8s ease both;
+}
+.news-column::after {
+    content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 36px;
+    background: linear-gradient(to bottom, rgba(24, 26, 27, 0), rgba(24, 26, 27, 0.9));
+    pointer-events: none;
+}
+.news-column h4 {
+    margin: 0; padding: 0.5rem 0.85rem; flex-shrink: 0;
+    font-family: var(--display); font-size: 1rem; font-weight: normal;
+    letter-spacing: 0.15em; color: var(--text-faint);
+    background: var(--surface-2); border-bottom: 1px solid var(--border);
+}
+.news-column ul {
+    list-style: none; margin: 0; padding: 0.5rem 0.85rem 2.25rem;
+    flex: 1; overflow-y: auto;
+    scrollbar-width: thin; scrollbar-color: rgba(255, 255, 255, 0.15) transparent;
+}
+.news-column ul::-webkit-scrollbar { width: 4px; }
+.news-column ul::-webkit-scrollbar-track { background: transparent; }
+.news-column ul::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, 0.15); border-radius: 2px; }
+.news-column li { padding: 0.6rem 0; margin: 0; border-bottom: 1px solid rgba(255, 255, 255, 0.06); }
+.news-column li:last-child { border-bottom: none; }
+.news-column a {
+    color: rgba(255, 255, 255, 0.95); text-decoration: none;
+    font-size: 0.82rem; line-height: 1.5; transition: color 0.2s;
+}
+.news-column a:hover { color: var(--link); }
+.news-column .item-date {
+    display: block; font-family: var(--mono); color: var(--text-faint);
+    font-size: 0.7rem; margin-top: 0.25rem;
+}
+
+/* vulnerability tracking */
+
+h2 {
+    margin: 3.5rem 0 0.6rem; font-family: var(--display); font-size: 1.4rem;
+    font-weight: normal; letter-spacing: 0.06em; color: var(--text);
+    border: none; padding: 0; scroll-margin-top: 4.5rem; text-align: center;
+}
+h2 + p { color: var(--text-dim); margin: 0 auto 1.25rem; max-width: 68ch; }
+h3 {
+    margin: 2rem 0 0.9rem; font-family: var(--display); font-size: 0.95rem; font-weight: normal;
+    letter-spacing: 0.15em; text-transform: uppercase; color: var(--text-faint); border: none;
+}
+p { margin: 0.6rem 0; }
+a { color: var(--link); }
+ul { padding-left: 1.3rem; margin: 0.6rem 0; }
+li { margin: 0.3rem 0; }
+
+.vuln-card {
+    background: var(--surface); border: 1px solid rgba(255, 255, 255, 0.12);
+    border-left: 4px solid var(--sev-unscored);
+    border-radius: 1em; padding: 1rem 1.25rem; margin-bottom: 1.25rem;
+    box-shadow: var(--shadow-card);
+    animation: float-in-left 0.8s ease both;
+}
+.vuln-card.sev-critical { border-left-color: var(--sev-critical); }
+.vuln-card.sev-high { border-left-color: var(--sev-high); }
+.vuln-card.sev-medium { border-left-color: var(--sev-medium); }
+.vuln-card.sev-low { border-left-color: var(--sev-low); }
+.vuln-card-head { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; margin-bottom: 0.7rem; }
+.vuln-system { font-weight: bold; font-size: 0.95rem; color: rgba(255, 255, 255, 0.95); }
+.badge {
+    font-family: var(--mono); font-size: 0.72rem; padding: 0.18rem 0.55rem;
+    border-radius: 0.4em; white-space: nowrap;
+}
+.badge-cve { background: var(--surface-2); color: var(--text-dim); border: 1px solid var(--border); }
+.badge-cvss { color: #181a1b; font-weight: bold; }
+.badge-cvss.sev-critical { background: var(--sev-critical); color: white; }
+.badge-cvss.sev-high { background: var(--sev-high); }
+.badge-cvss.sev-medium { background: var(--sev-medium); }
+.badge-cvss.sev-low { background: var(--sev-low); color: white; }
+.badge-cvss.sev-unscored { background: var(--surface-2); color: var(--text-dim); border: 1px solid var(--border); font-weight: normal; }
+.badge-kev {
+    background: rgba(216, 74, 67, 0.15); color: #ff8b85; border: 1px solid rgba(216, 74, 67, 0.5);
+    text-transform: uppercase; letter-spacing: 0.04em; font-size: 0.68rem;
+}
+.vuln-card-body p { color: var(--text-dim); font-size: 0.82rem; line-height: 1.55; }
+.vuln-card-body strong { color: rgba(255, 255, 255, 0.95); }
+.vuln-card-body ul { font-size: 0.82rem; color: var(--text-dim); }
+.vuln-card-body a { word-break: break-word; }
+h4.mention-group {
+    margin: 1.5rem 0 0.5rem; font-family: var(--display); font-size: 0.95rem; font-weight: normal;
+    letter-spacing: 0.1em; color: var(--text); border: none; background: none; padding: 0;
+}
+
+/* archive */
+
+.archive-list { list-style: none; padding: 0; display: flex; flex-wrap: wrap; justify-content: center; gap: 0.5rem; }
+.archive-list li { margin: 0; }
+.archive-list a {
+    display: inline-block; font-family: var(--mono); font-size: 0.78rem;
+    color: white; text-decoration: none; padding: 0.35rem 0.8rem;
+    border: 1px solid var(--border); border-radius: 0.4em; transition: all 0.4s ease;
+}
+.archive-list a:hover { color: black; background: whitesmoke; border-color: whitesmoke; }
+
+/* animations */
+
+@keyframes slide-in-top {
+    from { opacity: 0; transform: translateY(-40px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+@keyframes float-in-left {
+    from { opacity: 0; transform: translateX(-40px); }
+    to { opacity: 1; transform: translateX(0); }
+}
+@keyframes fadeIn {
+    from { opacity: 0; }
+    to { opacity: 1; }
+}
+
+/* layout: news left, media panel right */
+
+.layout { display: grid; grid-template-columns: minmax(0, 1fr) 440px; gap: 3.5rem; align-items: start; }
+.news-side { min-width: 0; }
+.text-section { max-width: 1180px; margin: 0 auto; }
+.media-slot { align-self: stretch; }
+.media-sticky { position: sticky; top: 0; height: 100vh; display: flex; align-items: center; }
+.media-sticky .media-panel { max-height: calc(100vh - 2rem); overflow-y: auto; width: 100%; }
+.media-panel {
+    background: var(--surface); border: 1px solid rgba(255, 255, 255, 0.12);
+    border-radius: 1em; box-shadow: var(--shadow-card); padding: 0.9rem;
+}
+.media-panel h3 { margin: 0 0 0.6rem; font-family: var(--display); font-weight: normal; letter-spacing: 0.08em; font-size: 1rem; }
+.media-tabs { display: flex; flex-wrap: wrap; gap: 0.4rem; margin-bottom: 0.7rem; }
+.media-tab {
+    font: inherit; font-size: 0.75rem; color: var(--text-dim); background: transparent; cursor: pointer;
+    border: 1px solid rgba(255, 255, 255, 0.12); border-radius: 999px; padding: 0.2rem 0.7rem;
+}
+.media-tab.active, .media-tab:hover { color: black; background: whitesmoke; }
+.media-frame { display: none; }
+.media-frame.active { display: block; }
+.media-frame iframe { width: 100%; aspect-ratio: 16 / 9; border: 0; border-radius: 0.6em; background: #000; display: block; }
+.media-panel .audio-heading { margin: 1.4rem 0 0.4rem; font-family: var(--display); font-weight: normal; letter-spacing: 0.08em; font-size: 1rem; }
+.media-panel > h3:first-child { margin-top: 0; }
+.audio-card { padding: 0.7rem 0; border-top: 1px solid rgba(255, 255, 255, 0.08); }
+.audio-label { font-size: 0.7rem; color: var(--text-faint); letter-spacing: 0.08em; text-transform: uppercase; }
+.audio-title { font-size: 0.8rem; line-height: 1.4; margin: 0.2rem 0; }
+.audio-title a { color: var(--link); text-decoration: none; }
+.audio-card .item-date { font-size: 0.7rem; color: var(--text-faint); }
+.audio-card audio { width: 100%; height: 36px; margin-top: 0.4rem; }
+.media-open { display: inline-block; margin-top: 0.6rem; font-size: 0.75rem; color: var(--link); }
+
+/* responsive */
+
+/* very wide screens: main column centered on the page, media panel in the right margin */
+@media (min-width: 1900px) {
+    body { max-width: none; }
+    .layout { grid-template-columns: minmax(488px, 1fr) minmax(0, 1180px) minmax(488px, 1fr); gap: 0; }
+    .news-side { grid-column: 2; }
+    .media-slot { grid-column: 3; justify-self: end; width: 440px; }
+}
+@media (max-width: 1000px) {
+    .layout { grid-template-columns: minmax(0, 1fr); }
+    .media-slot { order: -1; align-self: auto; }
+    .media-sticky { position: static; height: auto; display: block; }
+    .media-sticky .media-panel { max-width: 480px; margin: 1.25rem auto 0; max-height: none; overflow: visible; }
+}
+@media (max-width: 760px) {
+    h1 { font-size: 1.5rem; }
+    .news-grid { grid-auto-columns: 260px; }
+}
+@media (max-width: 620px) {
+    body { font-size: 13px; }
+    .quick-nav { justify-content: flex-start; overflow-x: auto; flex-wrap: nowrap; }
+    .vuln-card { padding: 0.9rem 1rem; box-shadow: 0 0 3px rgba(0, 0, 0, 0.5), 0 3px 10px rgba(0, 0, 0, 0.5); }
+}
+</style>
+</head>
+<body>
+<div class="layout"><div class="news-side"><a class="back-link" href="../index.html">&larr; All reports</a><div class="page-header"><p class="eyebrow">Daily Digest</p><h1>Security Digest — 2026-11-28</h1></div><nav class="quick-nav">
+<a href="#security-news">Security</a>
+<a href="#breach-news">Breaches</a>
+<a href="#devsecops-news">DevSecOps</a>
+<a href="#cloud-news">Cloud</a>
+<a href="#vuln-tracking">Vulnerabilities</a>
+<a href="#archive">Archive</a>
+</nav><div class="row-header row-security" id="security-news"><span class="dot"></span><h2>Security News</h2><span class="count">55 items</span></div>
+<div class="news-grid-wrapper"><div class="news-grid"><div class="news-column"><h4>BleepingComputer</h4><ul><li><a href="https://www.bleepingcomputer.com/news/security/college-board-confirms-data-breach-after-unauthorized-password-changes/">College Board confirms data breach after unauthorized password changes</a><span class="item-date">Sat, 28 Nov 2026 12:45:59 -0500</span></li><li><a href="https://www.bleepingcomputer.com/news/security/q-dir-and-desktopok-windows-utilities-compromised-to-push-python-rat/">Q-Dir and DesktopOK Windows utilities compromised to push Python RAT</a><span class="item-date">Sat, 28 Nov 2026 10:32:49 -0500</span></li><li><a href="https://www.bleepingcomputer.com/news/security/pcloud-confirms-password-manager-hack-after-suspicious-login-alerts/">pCloud confirms password manager hack after suspicious login alerts</a><span class="item-date">Fri, 27 Nov 2026 14:26:04 -0500</span></li><li><a href="https://www.bleepingcomputer.com/news/security/new-boston-scientific-data-breach-exposes-personal-medical-info/">New Boston Scientific data breach exposes personal, medical info</a><span class="item-date">Fri, 27 Nov 2026 13:57:42 -0500</span></li><li><a href="https://www.bleepingcomputer.com/news/security/unpatched-cacti-zero-day-with-public-poc-gives-remote-code-execution/">Unpatched Cacti zero-day with public PoC gives remote code execution</a><span class="item-date">Fri, 27 Nov 2026 12:06:13 -0500</span></li><li><a href="https://www.bleepingcomputer.com/news/security/us-air-force-cloud-platform-reportedly-hacked-in-latest-federal-breach/">US Air Force cloud platform reportedly hacked in latest federal breach</a><span class="item-date">Fri, 27 Nov 2026 10:09:40 -0500</span></li><li><a href="https://www.bleepingcomputer.com/news/security/your-firewall-isnt-enough-the-hidden-risk-of-unmanaged-vms/">Your Firewall Isn&#x27;t Enough: The Hidden Risk of Unmanaged VMs</a><span class="item-date">Fri, 27 Nov 2026 10:00:10 -0500</span></li><li><a href="https://www.bleepingcomputer.com/news/security/malwarebytes-antivirus-get-50-percent-off-during-black-friday-2026/">Malwarebytes Antivirus: Get 50% off during Black Friday 2026</a><span class="item-date">Fri, 27 Nov 2026 09:22:06 -0500</span></li><li><a href="https://www.bleepingcomputer.com/news/microsoft/microsoft-removes-wsus-server-role-in-windows-server-2028/">Microsoft removes WSUS server role in Windows Server 2028</a><span class="item-date">Fri, 27 Nov 2026 06:18:36 -0500</span></li><li><a href="https://www.bleepingcomputer.com/news/security/drupal-warns-of-new-access-bypass-flaw-exploited-in-attacks/">Drupal warns of new site takeover flaw exploited in attacks</a><span class="item-date">Fri, 27 Nov 2026 05:10:15 -0500</span></li><li><a href="https://www.bleepingcomputer.com/news/security/sap-confirms-security-incident-after-suspicious-github-activity/">SAP confirms security incident after suspicious GitHub activity</a><span class="item-date">Fri, 27 Nov 2026 04:56:36 -0500</span></li><li><a href="https://www.bleepingcomputer.com/news/microsoft/new-out-of-band-oob-emergency-hotpatch-fixes-windows-server-2025-crashes/">Microsoft pushes emergency hotpatch to fix Windows Server crashes</a><span class="item-date">Fri, 27 Nov 2026 04:08:16 -0500</span></li><li><a href="https://www.bleepingcomputer.com/news/security/new-nfs2root-linux-flaw-can-let-attackers-gain-root-privileges/">New NFS2ROOT Linux flaw can let attackers gain root privileges</a><span class="item-date">Fri, 27 Nov 2026 03:06:58 -0500</span></li><li><a href="https://www.bleepingcomputer.com/news/artificial-intelligence/openai-warns-gpt-62-astra-will-hit-usage-limits-40-percent-faster-because-it-fixed-a-bug/">OpenAI warns GPT-6.2 Astra will hit usage limits 40% faster because it fixed a bug</a><span class="item-date">Thu, 26 Nov 2026 16:06:22 -0500</span></li></ul></div><div class="news-column"><h4>Dark Reading</h4><ul><li><a href="https://www.darkreading.com/cyber-risk/matters-india-cybersecurity-pre-series-ai-data-risks">Matters.AI Lands India’s Largest Cybersecurity Pre-Series A Round to Fight AI Data Risks</a><span class="item-date">Fri, 27 Nov 2026 15:27:20 GMT</span></li><li><a href="https://www.darkreading.com/vulnerabilities-threats/god-mode-flaws-wreak-border-control-havoc">&#x27;God Mode&#x27; Flaws Could Wreak Border-Control Havoc</a><span class="item-date">Fri, 27 Nov 2026 14:00:00 GMT</span></li></ul></div><div class="news-column"><h4>Help Net Security</h4><ul><li><a href="https://www.helpnetsecurity.com/2026/11/27/fifa-cyberattack-data-leak/">FIFA hacked, cybercriminals claim access to sensitive internal records</a><span class="item-date">Fri, 27 Nov 2026 13:21:50 +0000</span></li><li><a href="https://www.helpnetsecurity.com/2026/11/27/artex-ai-pentest-framework-china-north-korea-state-hackers/">Chinese and North Korean state hackers add ARTEX AI framework to their arsenal</a><span class="item-date">Fri, 27 Nov 2026 11:06:57 +0000</span></li><li><a href="https://www.helpnetsecurity.com/2026/11/27/flight-centre-travel-group-data-breach-booking-system/">Flight Centre Travel Group warns of customer data breach involving some passport details</a><span class="item-date">Fri, 27 Nov 2026 09:31:44 +0000</span></li><li><a href="https://www.helpnetsecurity.com/2026/11/27/sailpoint-2027-ai-identity-security-predictions-report/">In 2027, “the agent did it” stops being an excuse</a><span class="item-date">Fri, 27 Nov 2026 06:30:14 +0000</span></li><li><a href="https://www.helpnetsecurity.com/2026/11/27/product-showcase-norton-claude-scam-detection/">Product showcase: Norton helps Claude users uncover the telltale signs of fraud</a><span class="item-date">Fri, 27 Nov 2026 06:00:59 +0000</span></li><li><a href="https://www.helpnetsecurity.com/2026/11/27/doj-scam-crackdown-800-scammers/">US seizes nearly $17 billion in global war on scam rings</a><span class="item-date">Fri, 27 Nov 2026 05:30:28 +0000</span></li><li><a href="https://www.helpnetsecurity.com/2026/11/27/crest-ai-threat-led-penetration-testing/">AI raises new questions about what penetration testing proves</a><span class="item-date">Fri, 27 Nov 2026 05:00:32 +0000</span></li></ul></div><div class="news-column"><h4>Schneier on Security</h4><ul><li><a href="https://www.schneier.com/blog/archives/2026/11/friday-squid-blogging-giant-squid-in-newfoundland.html">Friday Squid Blogging: Giant Squid in Newfoundland</a><span class="item-date">2026-11-27T22:02:20Z</span></li><li><a href="https://www.schneier.com/blog/archives/2026/11/recent-outages-have-economic-causes.html">Recent Outages Have Economic Causes</a><span class="item-date">2026-11-27T12:02:49Z</span></li></ul></div><div class="news-column"><h4>SecurityWeek</h4><ul><li><a href="https://www.securityweek.com/in-other-news-tanker-cyberattacks-eu-quantum-act-new-virustotal-capabilities/">In Other News: Tanker Cyberattacks, EU Quantum Act, New VirusTotal Capabilities</a><span class="item-date">Fri, 27 Nov 2026 11:00:00 +0000</span></li><li><a href="https://www.securityweek.com/100000-potentially-impacted-by-colorado-data-breach/">100,000 Potentially Impacted by Colorado Data Breach</a><span class="item-date">Fri, 27 Nov 2026 09:30:54 +0000</span></li><li><a href="https://www.securityweek.com/hex-package-manager-warns-of-potential-data-breach/">Hex Package Manager Warns of Potential Data Breach</a><span class="item-date">Fri, 27 Nov 2026 07:44:49 +0000</span></li><li><a href="https://www.securityweek.com/sap-confirms-cyberattack-source-code-reportedly-compromised/">SAP Confirms Cyberattack, Source Code Reportedly Compromised</a><span class="item-date">Fri, 27 Nov 2026 07:36:14 +0000</span></li></ul></div><div class="news-column"><h4>The Hacker News</h4><ul><li><a href="https://thehackernews.com/2026/11/pcloud-password-manager-hit-by-cyber.html">pCloud Password Manager Hit by Cyber Attack Involving Email Address Exposure and Login Attempts</a><span class="item-date">Sat, 28 Nov 2026 13:38:11 +0530</span></li><li><a href="https://thehackernews.com/2026/11/suspected-vietnam-linked-hackers-target.html">Suspected Vietnam-Linked Hackers Target Southeast Asia in South China Sea Espionage Campaign</a><span class="item-date">Fri, 27 Nov 2026 22:06:11 +0530</span></li><li><a href="https://thehackernews.com/2026/11/microsoft-store-app-found-delivering.html">Microsoft Store App Found Delivering Vinci RAT Capable of Remote System Control</a><span class="item-date">Fri, 27 Nov 2026 17:19:34 +0530</span></li><li><a href="https://thehackernews.com/2026/11/how-to-keep-your-security-picture.html">How to Keep Your Security Picture Current When Attackers Move at AI Speed</a><span class="item-date">Fri, 27 Nov 2026 16:02:18 +0530</span></li><li><a href="https://thehackernews.com/2026/11/hackers-trojanize-official-q-dir-and.html">Hackers Trojanize Official Q-Dir and DesktopOK Downloads to Deliver Remote Access Malware</a><span class="item-date">Fri, 27 Nov 2026 14:59:30 +0530</span></li><li><a href="https://thehackernews.com/2026/11/switzerland-confirms-ai-assisted.html">Switzerland Confirms AI-Assisted Cyberattacks Breached Critical Infrastructure Operators</a><span class="item-date">Fri, 27 Nov 2026 11:34:20 +0530</span></li><li><a href="https://thehackernews.com/2026/11/unpatched-cacti-zero-day-enables-rce-in.html">Unpatched Cacti Zero-Day Enables RCE in Just Four HTTP Requests via Guest Access</a><span class="item-date">Fri, 27 Nov 2026 11:18:20 +0530</span></li><li><a href="https://thehackernews.com/2026/11/threatsday-250-rogue-extensions-10m.html">ThreatsDay: 10M NGINX Services at Risk, 250+ Malicious Extensions, AI Server Hijacking + 17 More Stories</a><span class="item-date">Fri, 27 Nov 2026 01:09:57 +0530</span></li></ul></div><div class="news-column"><h4>The Record</h4><ul><li><a href="https://therecord.media/japan-education-ministry-cyberattack">Japan’s education ministry discloses breach of government procurement system</a><span class="item-date">Fri, 27 Nov 2026 14:15:00 GMT</span></li><li><a href="https://therecord.media/sap-germany-cyberattack-github">Software giant SAP confirms cyber incident amid reports of source code breach</a><span class="item-date">Fri, 27 Nov 2026 13:15:00 GMT</span></li><li><a href="https://therecord.media/france-afp-hit-by-cyberattack">Cyberattack disrupts global news distribution platform at France’s AFP</a><span class="item-date">Fri, 27 Nov 2026 00:00:00 GMT</span></li><li><a href="https://therecord.media/uk-department-work-pensions-cyber-incident">British government takes services offline following ‘cyber incident’</a><span class="item-date">Fri, 27 Nov 2026 00:00:00 GMT</span></li></ul></div><div class="news-column"><h4>The Register</h4><ul><li><a href="https://www.theregister.com/hpc/2026/11/28/quantum-five-years-thats-all-we-got/5312034">Quantum: &#x27;Five years, that&#x27;s all we got…&#x27;</a><span class="item-date">Sat, 28 Nov 2026 09:24:00 +0000</span></li><li><a href="https://www.theregister.com/software/2026/11/28/unkernel-and-trynix-just-transported-computing-to-2035/5313200">Unkernel and Trynix just transported computing to 2035</a><span class="item-date">Sat, 28 Nov 2026 08:34:00 +0000</span></li><li><a href="https://www.theregister.com/personal-tech/2026/11/27/smartphone-shipments-face-another-bleak-year-before-modest-2028-comeback/5312580">Smartphone shipments face another bleak year before modest 2028 comeback</a><span class="item-date">Fri, 27 Nov 2026 15:33:00 +0000</span></li><li><a href="https://www.theregister.com/public-sector/2026/11/27/bill-for-birminghams-oracle-debacle-reaches-128m/5312563">Bill for Birmingham&#x27;s Oracle debacle reaches £128M</a><span class="item-date">Fri, 27 Nov 2026 14:03:00 +0000</span></li><li><a href="https://www.theregister.com/off-prem/2026/11/27/uk-government-rejects-national-consultation-on-ai-datacenters/5312501">UK government rejects national consultation on AI datacenters</a><span class="item-date">Fri, 27 Nov 2026 12:38:00 +0000</span></li><li><a href="https://www.theregister.com/applications/2026/11/27/lloyds-and-bank-of-scotland-apps-fall-over-on-payday/5312566">Lloyds and Bank of Scotland apps fall over on payday</a><span class="item-date">Fri, 27 Nov 2026 12:01:27 +0000</span></li><li><a href="https://www.theregister.com/ai-and-ml/2026/11/27/europes-ai-sovereignty-push-lots-of-cloud-not-much-silver-lining/5312120">Europe&#x27;s AI sovereignty push: Lots of cloud, not much silver lining</a><span class="item-date">Fri, 27 Nov 2026 11:32:00 +0000</span></li><li><a href="https://www.theregister.com/networks/2026/11/27/ai-boom-leaves-network-operators-waiting-up-to-18-months-for-kit/5312366">AI boom leaves network operators waiting up to 18 months for kit</a><span class="item-date">Fri, 27 Nov 2026 10:45:00 +0000</span></li><li><a href="https://www.theregister.com/security/2026/11/27/british-social-security-system-techies-yank-services-offline-following-cyber-incident/5312522">British social security system techies yank services offline following &#x27;cyber incident&#x27;</a><span class="item-date">Fri, 27 Nov 2026 10:01:00 +0000</span></li><li><a href="https://www.theregister.com/offbeat/2026/11/27/royal-navy-orders-142m-in-minehunting-drones-from-us-supplier/5312291">Royal Navy orders £142M in minehunting drones from US supplier</a><span class="item-date">Fri, 27 Nov 2026 09:15:00 +0000</span></li><li><a href="https://www.theregister.com/on-prem/2026/11/27/support-team-put-in-an-emergency-order-for-vodka-lots-of-vodka-to-bring-pcs-back-online/5312283">Support team put in an emergency order for vodka – lots of vodka – to bring PCs back online</a><span class="item-date">Fri, 27 Nov 2026 07:34:00 +0000</span></li><li><a href="https://www.theregister.com/off-prem/2026/11/27/aws-adds-virtual-iphones-to-its-cloud/5312457">AWS adds virtual iPhones to its cloud</a><span class="item-date">Fri, 27 Nov 2026 05:13:32 +0000</span></li><li><a href="https://www.theregister.com/security/2026/11/27/free-e-government-platform-that-serves-two-billion-people-in-ten-countries-has-critical-sql-injection-bug/5312449">Free e-government platform that serves two billion people in ten countries has critical SQL injection bug</a><span class="item-date">Fri, 27 Nov 2026 01:19:31 +0000</span></li><li><a href="https://www.theregister.com/ai-and-ml/2026/11/27/sponsored-the-token-factory-never-sleeps/5311612">The token factory never sleeps</a><span class="item-date">Fri, 27 Nov 2026 01:00:00 +0000</span></li></ul></div></div></div>
+<div class="row-header row-breach" id="breach-news"><span class="dot"></span><h2>Breaches &amp; Incidents</h2><span class="count">28 items</span></div>
+<div class="news-grid-wrapper"><div class="news-grid"><div class="news-column"><h4>HIPAA Journal</h4><ul><li><a href="https://www.hipaajournal.com/ransomware-attacks-spike-23-recovery-taking-weeks/">Ransomware Attacks Spike 23% in October with Recovery Taking Weeks</a><span class="item-date">Fri, 27 Nov 2026 18:01:05 +0000</span></li><li><a href="https://www.hipaajournal.com/data-breaches-leggett-comprehensive-orthopedics-kern-county-behavioral-health/">Data Breaches Confirmed by Leggett &amp; Platt; Comprehensive Orthopedics; Kern County Behavioral Health</a><span class="item-date">Fri, 27 Nov 2026 16:37:36 +0000</span></li><li><a href="https://www.hipaajournal.com/september-2026-healthcare-data-breach-report/">September 2026 Healthcare Data Breach Report</a><span class="item-date">Fri, 27 Nov 2026 15:49:40 +0000</span></li><li><a href="https://www.hipaajournal.com/what-the-new-hipaa-privacy-rule-means-for-your-small-practice/">Free Webinar: What the New HIPAA Privacy Rule Means for Your Small Practice</a><span class="item-date">Fri, 27 Nov 2026 09:34:32 +0000</span></li></ul></div><div class="news-column"><h4>Infosecurity Magazine</h4><ul><li><a href="https://www.infosecurity-magazine.com/news/uk-welfare-services-offline/">UK Welfare and Pension Services Taken Offline Following Cyber Incident</a><span class="item-date">Fri, 27 Nov 2026 11:15:00 GMT</span></li><li><a href="https://www.infosecurity-magazine.com/news/fifa-confirms-cyberattack/">FIFA Confirms Cyber-Attack, Personal and Business Information Compromised</a><span class="item-date">Fri, 27 Nov 2026 10:30:00 GMT</span></li><li><a href="https://www.infosecurity-magazine.com/news/cyberstrikeai-shut-down-threatbook/">CyberStrikeAI Creator Shuts Down Open-Source AI Offensive Framework</a><span class="item-date">Fri, 27 Nov 2026 09:00:00 GMT</span></li></ul></div><div class="news-column"><h4>Ransomware.live</h4><ul><li><a href="https://www.ransomware.live/id/bmV0cHJldmVuY2lvbi5hcHBAUHVwcGV0ZWVy">🏴‍☠️ Puppeteer has just published a new victim : netprevencion.app</a><span class="item-date">Sat, 28 Nov 2026 16:54:55 +0000</span></li><li><a href="https://www.ransomware.live/id/Q2hhcGFycmFsIFNvZnR3YXJlQHJoeXNpZGE">🏴‍☠️ Rhysida has just published a new victim : Chaparral Software</a><span class="item-date">Sat, 28 Nov 2026 16:08:41 +0000</span></li><li><a href="https://www.ransomware.live/id/RGVjb3ItcmVzdCBGdXJuaXR1cmVAcWlsaW4">🏴‍☠️ Qilin has just published a new victim : Decor-rest Furniture</a><span class="item-date">Sat, 28 Nov 2026 16:07:37 +0000</span></li><li><a href="https://www.ransomware.live/id/RGlyamVuIEltaWdyYXNpIEhlbmRhcnNhbSBNYXJhbnRva28gbWVtYmFudGFoQEhZRkxPQ0s">🏴‍☠️ Hyflock has just published a new victim : Dirjen Imigrasi Hendarsam Marantoko membantah</a><span class="item-date">Sat, 28 Nov 2026 14:52:10 +0000</span></li><li><a href="https://www.ransomware.live/id/U2VydmljaW9zIEludGVncmFsZXMgZGUgU2FsdWQgU2lTYWx1ZEByaHlzaWRh">🏴‍☠️ Rhysida has just published a new victim : Servicios Integrales de Salud SiSalud</a><span class="item-date">Sat, 28 Nov 2026 13:44:57 +0000</span></li><li><a href="https://www.ransomware.live/id/R0FJQSBHcm91cCBTcmxAcGF5bG9hZA">🏴‍☠️ Payload has just published a new victim : GAIA Group Srl</a><span class="item-date">Sat, 28 Nov 2026 12:27:40 +0000</span></li><li><a href="https://www.ransomware.live/id/TWFyaWV0dGEgRGVybWF0b2xvZ3kgQXNzb2NpYXRlcywgUEFAcGVhcg">🏴‍☠️ Pear has just published a new victim : Marietta Dermatology Associates, PA</a><span class="item-date">Sat, 28 Nov 2026 09:51:37 +0000</span></li><li><a href="https://www.ransomware.live/id/S29uaWNvbSwgSW5jLkBwZWFy">🏴‍☠️ Pear has just published a new victim : Konicom, Inc.</a><span class="item-date">Sat, 28 Nov 2026 09:51:04 +0000</span></li><li><a href="https://www.ransomware.live/id/TWNHbHlubiAmIE1jR2x5bm5AcGVhcg">🏴‍☠️ Pear has just published a new victim : McGlynn &amp; McGlynn</a><span class="item-date">Sat, 28 Nov 2026 09:50:31 +0000</span></li><li><a href="https://www.ransomware.live/id/TXVsdG90ZWNAcmh5c2lkYQ">🏴‍☠️ Rhysida has just published a new victim : Multotec</a><span class="item-date">Sat, 28 Nov 2026 08:41:39 +0000</span></li><li><a href="https://www.ransomware.live/id/VGhvbWFzIE1vcmUgVW5pdmVyc2l0eSBvZiBBcHBsaWVkIFNjaWVuY2VzQHFpbGlu">🏴‍☠️ Qilin has just published a new victim : Thomas More University of Applied Sciences</a><span class="item-date">Sat, 28 Nov 2026 03:44:02 +0000</span></li><li><a href="https://www.ransomware.live/id/U2FtbHV0IGFuZCBDb21wYW55LCBQLkEuQGluY3JhbnNvbQ">🏴‍☠️ Incransom has just published a new victim : Samlut and Company, P.A.</a><span class="item-date">Fri, 27 Nov 2026 23:00:19 +0000</span></li><li><a href="https://www.ransomware.live/id/Q2luZWxhbmRpYSBTLnAuQUBpbmNyYW5zb20">🏴‍☠️ Incransom has just published a new victim : Cinelandia S.p.A</a><span class="item-date">Fri, 27 Nov 2026 21:46:09 +0000</span></li><li><a href="https://www.ransomware.live/id/QnJpdCBMdGQgLyBCcml0IEluc3VyYW5jZSAoYnJpdGluc3VyYW5jZS5jb20pQGluY3JhbnNvbQ">🏴‍☠️ Incransom has just published a new victim : Brit Ltd / Brit Insurance (britinsurance.com)</a><span class="item-date">Fri, 27 Nov 2026 16:10:45 +0000</span></li><li><a href="https://www.ransomware.live/id/cm9nZXJzLWdyb3VwQGlhaDY0Nzc">🏴‍☠️ Iah6477 has just published a new victim : rogers-group</a><span class="item-date">Fri, 27 Nov 2026 15:09:03 +0000</span></li></ul></div><div class="news-column"><h4>Security Affairs</h4><ul><li><a href="https://securityaffairs.com/204166/cyber-crime/booba-ransomware-attack-on-water-plant-reveals-monitoring-blind-spot.html">Booba Ransomware Attack on Water Plant Reveals Monitoring Blind Spot</a><span class="item-date">Sat, 28 Nov 2026 10:51:27 +0000</span></li><li><a href="https://securityaffairs.com/204142/intelligence/fake-government-app-exposes-italys-expanding-spyware-surveillance-industry.html">Fake Government App Exposes Italy’s Expanding Spyware Surveillance Industry</a><span class="item-date">Sat, 28 Nov 2026 00:08:30 +0000</span></li><li><a href="https://securityaffairs.com/204136/security/air-force-cloud-one-breach-updates-blocked-migration-paused-scope-unknown.html">Air Force Cloud One Breach: Updates Blocked, Migration Paused, Scope Unknown</a><span class="item-date">Fri, 27 Nov 2026 15:03:05 +0000</span></li><li><a href="https://securityaffairs.com/204121/data-breach/sap-security-incident-stolen-tokens-raise-supply-chain-concerns.html">SAP Security Incident: Stolen Tokens Raise Supply Chain Concerns</a><span class="item-date">Fri, 27 Nov 2026 11:39:20 +0000</span></li><li><a href="https://securityaffairs.com/204100/data-breach/fifa-confirms-a-cyberattack-hackers-claim-12-gb-of-internal-files.html">FIFA Confirms a Cyberattack, Hackers Claim 12 GB of Internal Files</a><span class="item-date">Fri, 27 Nov 2026 08:48:03 +0000</span></li><li><a href="https://securityaffairs.com/204085/security/drupal-warns-of-new-critical-flaw-exploited-in-the-wild.html">Drupal Warns of New Critical Flaw Exploited in the Wild</a><span class="item-date">Thu, 26 Nov 2026 19:45:57 +0000</span></li></ul></div></div></div>
+<div class="row-header row-devsecops" id="devsecops-news"><span class="dot"></span><h2>DevSecOps News</h2><span class="count">0 items</span></div>
+<p><em>No news items collected this run.</em></p>
+<div class="row-header row-cloud" id="cloud-news"><span class="dot"></span><h2>Cloud News</h2><span class="count">8 items</span></div>
+<div class="news-grid-wrapper"><div class="news-grid"><div class="news-column"><h4>The New Stack</h4><ul><li><a href="https://thenewstack.io/cisa-kev-vulnerability-exposure/">CISA adds a flaw to its exploited vulnerabilities list. How fast can you tell if you’re exposed?</a><span class="item-date">Sat, 28 Nov 2026 17:00:00 +0000</span></li><li><a href="https://thenewstack.io/shadow-ai-employee-retention/">Shadow AI is not just a tech problem; it’s a people problem, too</a><span class="item-date">Sat, 28 Nov 2026 16:00:00 +0000</span></li><li><a href="https://thenewstack.io/karpathy-claude-code-map/">Andrej Karpathy let Claude Code run for 7 hours. It wrote 45,000 lines of code and skipped a few states.</a><span class="item-date">Sat, 28 Nov 2026 15:30:00 +0000</span></li><li><a href="https://thenewstack.io/aws-nitro-sandboxes-agents/">AWS Nitro Sandboxes give AI agents a place to run</a><span class="item-date">Fri, 27 Nov 2026 19:16:41 +0000</span></li><li><a href="https://thenewstack.io/ntt-space-computing-networking/">Houston, we have a networking problem: Why NTT thinks space computing is the final frontier</a><span class="item-date">Fri, 27 Nov 2026 17:00:00 +0000</span></li><li><a href="https://thenewstack.io/vercel-workflow-sdk-harness/">Vercel’s CEO thinks the next big AI speedup won’t come from smarter models</a><span class="item-date">Fri, 27 Nov 2026 16:50:06 +0000</span></li><li><a href="https://thenewstack.io/vmware-private-cloud-kubernetes/">A year from now, VMware wants AI troubleshooting your private cloud</a><span class="item-date">Fri, 27 Nov 2026 16:07:11 +0000</span></li><li><a href="https://thenewstack.io/cognition-swe21-coding-model/">Same coding model, 10x the token speed. How did Cognition do it?</a><span class="item-date">Fri, 27 Nov 2026 16:05:59 +0000</span></li></ul></div></div></div><div class="text-section"><h2 id="vuln-tracking" style="scroll-margin-top:4.5rem;">Scoped Vulnerability Tracking</h2><h2>Cloud Security</h2>
+<p>Across the provided Cloud Security formal vulnerability data, the most urgent item is <strong>CVE-2026-135436</strong> affecting KindleEar, rated <strong>CVSS 8.8 [HIGH]</strong>. It allows authenticated non-admin users to run Python code through malicious recipe uploads in a Docker container, potentially leading to root code execution and access to password hashes. No CISA KEV-confirmed entry appeared in the provided formal data, so the highest-severity item is prioritized; the next highest formal finding is <strong>CVE-2026-77230</strong> for Camunda at <strong>CVSS 8.1 [HIGH]</strong>.</p>
+<h3>Formal Vulnerabilities</h3>
+<h4 class="mention-group">Docker — CVE-2026-135436 (CVSS 8.8 [HIGH])</h4>
+<p><strong>Summary:</strong> KindleEar 3.0.0 through 3.5.3 contains a remote code execution vulnerability that allows authenticated non-admin users to run Python code by uploading malicious recipes. Attackers can submit crafted recipe source to the /recipe/upload action, which calibre compile_recipe executes via exec() without sandboxing, gaining root code execution in the Docker container and access to password hashes. Exploitation requires an authenticated non-admin user; network reachability specifics were not provided.</p>
+<p><strong>Affected Features / Interoperability:</strong> The impacted feature is the recipe upload/compile path in KindleEar, including calibre compile_recipe and the Docker container runtime. The raw data indicates downstream impact to container process execution and password hash access, but does not describe broader integrations.</p>
+<p><strong>Source:</strong></p>
+<ul>
+<li><a href="https://github.com/cdhigh/KindleEar/blob/62cb25fdd2e9760ea26317b324f35f6ed2b49c53/application/view/subscribe.py#L344-L347">https://github.com/cdhigh/KindleEar/blob/62cb25fdd2e9760ea26317b324f35f6ed2b49c53/application/view/subscribe.py#L344-L347</a></li>
+<li><a href="https://github.com/cdhigh/KindleEar/commit/3ef6fbed527453b1b64c610e1fb880144fa7ec00">https://github.com/cdhigh/KindleEar/commit/3ef6fbed527453b1b64c610e1fb880144fa7ec00</a></li>
+<li><a href="https://github.com/cdhigh/KindleEar/issues/753">https://github.com/cdhigh/KindleEar/issues/753</a></li>
+</ul>
+<p><strong>Actions:</strong></p>
+<ul>
+<li>Fix: Official patched version/release was not specified in the provided data.</li>
+<li>Workaround: If no immediate patch is possible, restrict or disable untrusted recipe uploads and avoid executing unsanitized recipe code.</li>
+<li>Tradeoff: Restricting recipe uploads may degrade user-driven recipe publishing or custom recipe functionality.</li>
+</ul>
+<h4 class="mention-group">Docker — CVE-2026-77230 (CVSS 8.1 [HIGH])</h4>
+<p><strong>Summary:</strong> Camunda 8.8.0 before 8.8.47, 8.9.0 before 8.9.29, 8.10.0 before 8.10.10, and 8.11.0-alpha1 contain an insecure deserialization vulnerability in the persistent web session feature, which stores session attributes as Java-serialized data in secondary storage and deserializes them via an ObjectInputStream without an ObjectInputFilter. Attackers with write access to the web session index, such as an unauthenticated Elasticsearch cluster deployed via Camunda&#x27;s docker-compose files, can plant a crafted serialized object and trigger deserialization by presenting a matching session cookie. The description was truncated.</p>
+<p><strong>Affected Features / Interoperability:</strong> The impacted component is the persistent web session feature and its secondary storage/Java deserialization process. The raw data did not provide downstream integration details beyond session handling.</p>
+<p><strong>Source:</strong></p>
+<ul>
+<li><a href="https://github.com/camunda/camunda/commit/5870c91d4ec8c2dae96db60f3261daed2273baf2">https://github.com/camunda/camunda/commit/5870c91d4ec8c2dae96db60f3261daed2273baf2</a></li>
+<li><a href="https://github.com/camunda/camunda/commit/82b490cd41a685118b63a378d8963334711b7d8d">https://github.com/camunda/camunda/commit/82b490cd41a685118b63a378d8963334711b7d8d</a></li>
+<li><a href="https://github.com/camunda/camunda/commit/aaf0498ec37dc9b43dbbab2616f3bf5303f911ce">https://github.com/camunda/camunda/commit/aaf0498ec37dc9b43dbbab2616f3bf5303f911ce</a></li>
+</ul>
+<p><strong>Actions:</strong></p>
+<ul>
+<li>Fix: Official patched versions from the data: 8.8.47, 8.9.29, 8.10.10, and 8.11.0-alpha1.</li>
+<li>Workaround: If immediate patch cannot be applied, restrict access to the web session index and secondary storage.</li>
+<li>Tradeoff: Restricting access may affect session persistence or availability.</li>
+</ul>
+<h4 class="mention-group">Docker — CVE-2026-130164 (CVSS 7.8 [HIGH])</h4>
+<p><strong>Summary:</strong> Hermes Agent is an open-source autonomous AI agent. From 0.21.6 to 0.23.1, when Bot Desktop is hosted inside a non-local terminal backend, the agent process reads a backend-writable screen environment file without validating keys or values and merges its entries into the environment of processes started on the agent machine. Specifically, when terminal.backend is set to docker or ssh (or a plugin backend declaring supports_streams) with placement auto or terminal, _published() in tools/bot_des... (truncated). The raw summary was truncated.</p>
+<p><strong>Affected Features / Interoperability:</strong> The impacted area is Bot Desktop, terminal backend, screen environment file, and process environment merging. The raw data did not provide downstream integration details.</p>
+<p><strong>Source:</strong></p>
+<ul>
+<li><a href="https://github.com/NousResearch/hermes-agent/commit/9c44c34ac74bec800ca25c32e7d5e9b1dd47168d">https://github.com/NousResearch/hermes-agent/commit/9c44c34ac74bec800ca25c32e7d5e9b1dd47168d</a></li>
+<li><a href="https://github.com/NousResearch/hermes-agent/pull/154487">https://github.com/NousResearch/hermes-agent/pull/154487</a></li>
+<li><a href="https://github.com/NousResearch/hermes-agent/security/advisories/GHSA-p22p-9ph6-gmrh">https://github.com/NousResearch/hermes-agent/security/advisories/GHSA-p22p-9ph6-gmrh</a></li>
+</ul>
+<p><strong>Actions:</strong></p>
+<ul>
+<li>Fix: Official patched version/release was not specified in the provided data.</li>
+<li>Workaround: If no immediate patch is possible, restrict backend write access to the screen environment file or disable Bot Desktop in docker/ssh backends.</li>
+<li>Tradeoff: Disabling Bot Desktop may reduce agent workflow functionality.</li>
+</ul>
+<h4 class="mention-group">Docker — CVE-2026-130178 (CVSS 7.7 [HIGH])</h4>
+<p><strong>Summary:</strong> AutoGPT is a workflow automation platform. In versions 0.7.1 through 0.8.4, an incomplete IPv6 blocklist in AutoGPT&#x27;s outbound SSRF protection allows authenticated users to reach local or private network services. Specifically, _is_ip_blocked and BLOCKED_IP_NETWORKS in autogpt_platform/backend/backend/util/request.py fail to reject the IPv6 unspecified address :: (which connects to ::1 on Linux) as well as 6to4, NAT64, Teredo, and deprecated IPv4-compatible IPv6 encodings. An attacker can pass :: directly to blocks... (truncated). The raw summary was truncated.</p>
+<p><strong>Affected Features / Interoperability:</strong> The impacted component is the outbound SSRF protection/request utility in the AutoGPT backend. The raw data did not provide downstream integration details.</p>
+<p><strong>Source:</strong></p>
+<ul>
+<li><a href="https://github.com/Significant-Gravitas/AutoGPT/commit/84e023806d7bc80694878e848e32af389c00ff29">https://github.com/Significant-Gravitas/AutoGPT/commit/84e023806d7bc80694878e848e32af389c00ff29</a></li>
+<li><a href="https://github.com/Significant-Gravitas/AutoGPT/pull/15926">https://github.com/Significant-Gravitas/AutoGPT/pull/15926</a></li>
+<li><a href="https://github.com/Significant-Gravitas/AutoGPT/security/advisories/GHSA-3c7g-v5hv-wwv4">https://github.com/Significant-Gravitas/AutoGPT/security/advisories/GHSA-3c7g-v5hv-wwv4</a></li>
+</ul>
+<p><strong>Actions:</strong></p>
+<ul>
+<li>Fix: Official patched version/release was not specified in the provided data.</li>
+<li>Workaround: If no immediate patch is possible, enforce network allowlists and block outbound access to local/private ranges and IPv6 transition mechanisms.</li>
+<li>Tradeoff: Network restrictions may impact legitimate outbound functionality.</li>
+</ul>
+<h3>News &amp; Community Mentions</h3>
+<p>Unverified chatter — not included in formal scoring.</p>
+<p><strong>AWS</strong></p>
+<ul>
+<li>&quot;&#x27;God Mode&#x27; Flaws Could Wreak Border-Control Havoc&quot; — Dark Reading: Attackers could have disrupted traveler entry into several countries via online system flaws. <a href="https://www.darkreading.com/vulnerabilities-threats/god-mode-flaws-wreak-border-control-havoc">link</a></li>
+<li>&quot;AWS adds virtual iPhones to its cloud&quot; — The Register: AWS is offering cloud-based virtual iPhones for Android emulation. <a href="https://www.theregister.com/off-prem/2026/11/27/aws-adds-virtual-iphones-to-its-cloud/5312457">link</a></li>
+<li>&quot;AI raises new questions about what penetration testing proves&quot; — Help Net Security: AI is becoming more established in threat-led penetration testing. <a href="https://www.helpnetsecurity.com/2026/11/27/crest-ai-threat-led-penetration-testing/">link</a></li>
+<li>&quot;100,000 Potentially Impacted by Colorado Data Breach&quot; — SecurityWeek: A Colorado data breach potentially impacted 100,000 people. <a href="https://news.google.com/rss/articles/CBMiiAFBVV95cUxON2twMHQyU2dLUHJteUpXZ1NhWEJYTGtRWVdXazBwdUZmei1QT2c0MlY3ZEJjeGZ4VEhZRHptUzlFYnN2ZUJFVGdWZll6bGNVSHU1WWlveGxxanQ2eTRTR2ZMVGZYV3RLWkZCcUtPWGNnN3MwdDV4SngzV3lfQ0lEcXYtNWlHMGw1?oc=5">link</a></li>
+<li>&quot;Cloud One Air Force hacked, what is known so far&quot; — Meteora Web: Reports on a Cloud One hack affecting the US Air Force. <a href="https://news.google.com/rss/articles/CBMikAFBVV95cUxNVVhlVE5mWF9KbFhUWnFJNUlCWmVUVWYyRmQxbnpPbzJTeFRVRlJ1alVod1ZEM0taUmFCemhmbm9LeTFxV0luOWcwODUyV04wRGlPckNqbTJSOWNJWElaX3lKYTZPb0hEVndTd0JyaUlvSnh4Y3lhQ1JMWmdOYUpfZGNIVU0wZ2V4Y3RUWS1CZ0g?oc=5">link</a></li>
+</ul>
+<p><strong>Microsoft Azure</strong></p>
+<ul>
+<li>&quot;Microsoft Fixes Windows Server 2025 Hotpatch Bug Behind Unexpected Crashes&quot; — Petri IT Knowledgebase: Microsoft fixed a Windows Server 2025 hotpatch bug causing unexpected crashes. <a href="https://news.google.com/rss/articles/CBMiZkFVX3lxTE8tUU1IcV9Zd0Z0dm5CQzMwSDJiN0J4QWVSdzRjUlBJS05IbmRJMnBLX0tHcm1wZGppbzk5OTFLaTNpM1BrZFpLdmxXZUxza2ZxQUtBOXZaTUV5Mi1ablg4eUZwVTFyZw?oc=5">link</a></li>
+<li>&quot;F5 CISO on ‘Weathering the storm’ of AI-Driven Attacks&quot; — AI Magazine: F5 CISO discusses AI-driven attacks. <a href="https://news.google.com/rss/articles/CBMihwFBVV95cUxNeTBoU3lNaTdZZ1RmVTh1NWFnMmVkdnpIYUVOUVhxN3VOZUcwNFdpczcwVWx0RW9TQ2pHcHh4U2htdy1INmJqUTZadFl5WTg0OEpyVTFNSkpZdnpkRWhaRHYwaDFyMS1tWUwxX3FHQWRrV0dTcld4NnpzZnp5WnVQVHpEbWp1am8?oc=5">link</a></li>
+<li>&quot;What Most People Miss About The Us Air Force Cloud Breach&quot; — news.google.com: Discussion of what was missed in the US Air Force cloud breach. <a href="https://news.google.com/rss/articles/CBMib0FVX3lxTE9rU2ZiVklSUDN0a3g3eWVCcTRxMzNjSjFlanlseWEwUnEwSElsbzg0Nk5QUEtVQm1wYW9ZMUY1Smx6WThsaUF2VE11UklfNkU5NVZSajJuT1k3Nk9XM2YtY200X2NxMDRMQUtzRlNCMA?oc=5">link</a></li>
+<li>&quot;This Week in Tech: Gemini Makes the Call, Nvidia Brings Back Huang, and Tidal Bans AI Tracks&quot; — TechRepublic: Weekly tech roundup. <a href="https://news.google.com/rss/articles/CBMixgFBVV95cUxOU2hGUVRJNWRFS2lRVzdsek4xOEVDUG4yNFRaUEg1eUhMSkNtZmtwM3BuM05RYngxQjNOXzRGemdRT1pmUE0tTlVMeFppNG85RXpIZ2tTZWFmNWw1YWJGb2hqN0dQblVrOHpLd2FZMmRIbHdGbDJQM3dQZDMzNjFhYVl2UzVEVWxKTUNsOHRYLVAxT29aVTB5X3k4czBhZm5xSmtzbE1Edms2bDAyN18td0RaZnk5QVJRQlBsWkdxeUZFai1WR2c?oc=5">link</a></li>
+<li>&quot;Hackers Breach the Heart of the US Air Force’s Digital Infrastructure&quot; — news.google.com: Report of hackers breaching US Air Force digital infrastructure. [link](<a href="https://news.google.com/rss/articles/CBMitgFBVV95cUxOTGk5SlBTSENMMmdrU2w3OWE2OWEwclRXcHdDbmlQZXRGS3dnaHl2THRfRjJUWH">https://news.google.com/rss/articles/CBMitgFBVV95cUxOTGk5SlBTSENMMmdrU2w3OWE2OWEwclRXcHdDbmlQZXRGS3dnaHl2THRfRjJUWH</a></li>
+</ul></div></div><div class="media-slot"><div class="media-sticky"><aside class="media-panel"><h3>Live &amp; Latest</h3><div class="media-tabs"><button type="button" class="media-tab active" data-i="0">Simply Cyber</button></div><div class="media-frame active"><iframe src="https://www.youtube-nocookie.com/embed/videoseries?list=UUG-48Ki-b6W_siaUkukJOSw" title="Simply Cyber" loading="lazy" allow="encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe><a class="media-open" href="https://www.youtube.com/channel/UCG-48Ki-b6W_siaUkukJOSw/live" target="_blank" rel="noopener">Open on source &rarr;</a></div><h3 class="audio-heading">Daily Audio</h3><div class="audio-card"><div class="audio-label">SANS Stormcast</div><div class="audio-title"><a href="https://isc.sans.edu/podcastdetail/10194" target="_blank" rel="noopener">Aggressive SSH Scanning from 109.160.32.0/24; VMware VMSA-2026-0011 vCenter Auth Bypass (CVE-2026-123903) (Nov 25th 2026)</a></div><div class="item-date">Wed, 25 Nov 2026 02:00:03 GMT</div><audio controls preload="none" src="https://traffic.libsyn.com/securitypodcast/10194.mp3"></audio></div><div class="audio-card"><div class="audio-label">Risky Bulletin</div><div class="audio-title"><a href="https://risky.biz/RBNEWS639/" target="_blank" rel="noopener">Risky Bulletin: Hackers breach Erlang and Elixir package manager</a></div><div class="item-date">Fri, 27 Nov 2026 10:45:35 +1100</div><audio controls preload="none" src="https://dts.podtrac.com/redirect.mp3/media3.risky.biz/RBNEWS639.mp3"></audio></div></aside></div></div></div>
+</body>
+</html>
