@@ -1,0 +1,552 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Security Digest — 2026-12-16</title>
+<style>
+@font-face {
+    font-family: 'Mando';
+    src: local('Mando'), url("/media/mandaloretitle.ttf");
+    font-display: swap;
+}
+
+:root {
+    --bg: #181a1b;
+    --surface: rgba(24, 26, 27, 0.6);
+    --surface-2: rgba(255, 255, 255, 0.05);
+    --border: rgba(255, 255, 255, 0.08);
+    --text: #ffffff;
+    --text-dim: rgba(255, 255, 255, 0.65);
+    --text-faint: rgba(255, 255, 255, 0.45);
+    --link: #cce6ff;
+    --sev-critical: #d84a43;
+    --sev-high: #FFA94D;
+    --sev-medium: #FFD43B;
+    --sev-low: #7C8B9A;
+    --sev-unscored: #6B7C93;
+    --row-security: #43d854;
+    --row-breach: #FF8A5B;
+    --row-devsecops: #B98EFF;
+    --row-cloud: #5EA8FF;
+    --mono: "Monaco", "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
+    --display: 'Mando', "Monaco", "SF Mono", Menlo, Consolas, monospace;
+    --shadow-card: 0 0 5px 0 rgba(0, 0, 0, 0.7), 0 6px 20px 0 rgba(0, 0, 0, 0.7);
+    --glow-col: 0 0 2.5px 0 rgba(255, 255, 255, 0.7), 0 3px 10px 0 rgba(255, 255, 255, 0.7);
+}
+
+* { box-sizing: border-box; }
+
+html {
+    margin: 0;
+    padding: 0;
+    background: var(--bg);
+    scroll-behavior: smooth;
+}
+html::before {
+    content: ""; position: fixed; left: 0; top: 0; width: 100%; height: 100vh; height: 100lvh;
+    background-image: linear-gradient(rgba(24, 26, 27, .6), rgba(24, 26, 27, .6)), url("/media/grid2.png");
+    background-position: center bottom; background-size: cover; background-repeat: no-repeat;
+    z-index: -1; pointer-events: none; transform: translateZ(0);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    * { transition: none !important; animation: none !important; }
+}
+
+::selection {
+    background: rgb(204, 230, 255);
+    color: black;
+}
+
+body {
+    font-family: var(--mono);
+    max-width: 1760px;
+    margin: 0 auto;
+    padding: 0 1.25rem 4rem;
+    line-height: 1.6;
+    color: var(--text);
+    background: transparent;
+    font-size: 14px;
+    overflow-x: hidden;
+    overflow-x: clip;
+}
+
+.text-section, .news-column, .media-panel, .audio-card { overflow-wrap: anywhere; }
+
+hr {
+    box-shadow: 0 2px 5px 0 rgba(0, 0, 0, 0.7), 0 6px 20px 0 rgba(0, 0, 0, 0.7);
+}
+
+/* header */
+
+.page-header {
+    padding: 2.5rem 0 1.5rem;
+    margin-bottom: 1rem;
+    text-align: center;
+    animation: slide-in-top 0.8s ease both;
+}
+.page-header .eyebrow {
+    font-family: var(--mono);
+    font-size: 0.72rem;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--text-faint);
+    margin: 0 0 0.5rem;
+}
+h1 {
+    font-family: var(--display);
+    font-size: 2rem;
+    font-weight: normal;
+    margin: 0 0 0.35rem;
+    letter-spacing: 0.04em;
+}
+.page-header .meta { color: var(--text-dim); font-size: 0.8rem; margin: 0; }
+.back-link {
+    display: inline-block; margin: 1rem 0 0; color: var(--text-dim);
+    font-family: var(--mono); font-size: 0.8rem; text-decoration: none;
+    transition: color 0.3s;
+}
+.back-link:hover { color: var(--text); text-decoration: underline; }
+
+/* nav */
+
+.quick-nav {
+    position: sticky; top: 0; z-index: 10;
+    display: flex; justify-content: center; gap: 0.25rem; flex-wrap: wrap;
+    background: rgba(24, 26, 27, 0.94);
+    backdrop-filter: blur(6px);
+    padding: 0.6rem 0;
+    margin-bottom: 2rem;
+    animation: fadeIn 2s ease both;
+}
+.quick-nav a {
+    font-family: var(--mono);
+    font-size: 0.8rem;
+    color: white;
+    text-decoration: none;
+    padding: 0.25em 0.7em;
+    border-radius: 0.25em;
+    background: transparent;
+    transition: all 0.4s ease;
+}
+.quick-nav a:hover { color: black; background: whitesmoke; }
+
+/* section headers */
+
+.row-header {
+    display: flex; align-items: center; gap: 0.7rem;
+    margin: 3.5rem 0 1rem; scroll-margin-top: 4.5rem;
+    animation: float-in-left 0.8s ease both;
+}
+.row-header .dot { width: 8px; height: 8px; border-radius: 50%; flex: none; }
+.row-header h2 {
+    margin: 0; font-family: var(--display); font-size: 1.2rem; font-weight: normal;
+    letter-spacing: 0.08em; color: var(--text); border: none; padding: 0;
+}
+.row-header .count { font-family: var(--mono); font-size: 0.72rem; color: var(--text-faint); }
+.row-security .dot { background: var(--row-security); box-shadow: 0 0 6px var(--row-security); }
+.row-breach .dot { background: var(--row-breach); box-shadow: 0 0 6px var(--row-breach); }
+.row-devsecops .dot { background: var(--row-devsecops); box-shadow: 0 0 6px var(--row-devsecops); }
+.row-cloud .dot { background: var(--row-cloud); box-shadow: 0 0 6px var(--row-cloud); }
+
+/* news columns */
+
+.news-grid-wrapper {
+    overflow-x: auto; -webkit-overflow-scrolling: touch;
+    margin: 0 0 1rem; padding: 0.75rem 0 1.5rem 40px;
+    scrollbar-width: thin; scrollbar-color: rgba(255, 255, 255, 0.15) transparent;
+    -webkit-mask-image: linear-gradient(to right, transparent 0, #000 40px, #000 calc(100% - 40px), transparent 100%);
+    mask-image: linear-gradient(to right, transparent 0, #000 40px, #000 calc(100% - 40px), transparent 100%);
+}
+.news-grid {
+    display: grid; grid-auto-flow: column; grid-auto-columns: 290px;
+    gap: 1.25rem; width: max-content; padding-right: 40px;
+}
+.news-column {
+    position: relative;
+    min-width: 0; display: flex; flex-direction: column; max-height: 560px;
+    background: var(--surface); border: 1px solid rgba(255, 255, 255, 0.12);
+    border-radius: 1em; overflow: hidden;
+    box-shadow: var(--shadow-card);
+    animation: float-in-left 0.8s ease both;
+}
+.news-column::after {
+    content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 36px;
+    background: linear-gradient(to bottom, rgba(24, 26, 27, 0), rgba(24, 26, 27, 0.9));
+    pointer-events: none;
+}
+.news-column h4 {
+    margin: 0; padding: 0.5rem 0.85rem; flex-shrink: 0;
+    font-family: var(--display); font-size: 1rem; font-weight: normal;
+    letter-spacing: 0.15em; color: var(--text-faint);
+    background: var(--surface-2); border-bottom: 1px solid var(--border);
+}
+.news-column ul {
+    list-style: none; margin: 0; padding: 0.5rem 0.85rem 2.25rem;
+    flex: 1; overflow-y: auto;
+    scrollbar-width: thin; scrollbar-color: rgba(255, 255, 255, 0.15) transparent;
+}
+.news-column ul::-webkit-scrollbar { width: 4px; }
+.news-column ul::-webkit-scrollbar-track { background: transparent; }
+.news-column ul::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, 0.15); border-radius: 2px; }
+.news-column li { padding: 0.6rem 0; margin: 0; border-bottom: 1px solid rgba(255, 255, 255, 0.06); }
+.news-column li:last-child { border-bottom: none; }
+.news-column a {
+    color: rgba(255, 255, 255, 0.95); text-decoration: none;
+    font-size: 0.82rem; line-height: 1.5; transition: color 0.2s;
+}
+.news-column a:hover { color: var(--link); }
+.news-column .item-date {
+    display: block; font-family: var(--mono); color: var(--text-faint);
+    font-size: 0.7rem; margin-top: 0.25rem;
+}
+
+/* vulnerability tracking */
+
+h2 {
+    margin: 3.5rem 0 0.6rem; font-family: var(--display); font-size: 1.4rem;
+    font-weight: normal; letter-spacing: 0.06em; color: var(--text);
+    border: none; padding: 0; scroll-margin-top: 4.5rem; text-align: center;
+}
+h2 + p { color: var(--text-dim); margin: 0 auto 1.25rem; max-width: 68ch; }
+h3 {
+    margin: 2rem 0 0.9rem; font-family: var(--display); font-size: 0.95rem; font-weight: normal;
+    letter-spacing: 0.15em; text-transform: uppercase; color: var(--text-faint); border: none;
+}
+p { margin: 0.6rem 0; }
+a { color: var(--link); }
+ul { padding-left: 1.3rem; margin: 0.6rem 0; }
+li { margin: 0.3rem 0; }
+
+.vuln-card {
+    background: var(--surface); border: 1px solid rgba(255, 255, 255, 0.12);
+    border-left: 4px solid var(--sev-unscored);
+    border-radius: 1em; padding: 1rem 1.25rem; margin-bottom: 1.25rem;
+    box-shadow: var(--shadow-card);
+    animation: float-in-left 0.8s ease both;
+}
+.vuln-card.sev-critical { border-left-color: var(--sev-critical); }
+.vuln-card.sev-high { border-left-color: var(--sev-high); }
+.vuln-card.sev-medium { border-left-color: var(--sev-medium); }
+.vuln-card.sev-low { border-left-color: var(--sev-low); }
+.vuln-card-head { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; margin-bottom: 0.7rem; }
+.vuln-system { font-weight: bold; font-size: 0.95rem; color: rgba(255, 255, 255, 0.95); }
+.badge {
+    font-family: var(--mono); font-size: 0.72rem; padding: 0.18rem 0.55rem;
+    border-radius: 0.4em; white-space: nowrap;
+}
+.badge-cve { background: var(--surface-2); color: var(--text-dim); border: 1px solid var(--border); }
+.badge-cvss { color: #181a1b; font-weight: bold; }
+.badge-cvss.sev-critical { background: var(--sev-critical); color: white; }
+.badge-cvss.sev-high { background: var(--sev-high); }
+.badge-cvss.sev-medium { background: var(--sev-medium); }
+.badge-cvss.sev-low { background: var(--sev-low); color: white; }
+.badge-cvss.sev-unscored { background: var(--surface-2); color: var(--text-dim); border: 1px solid var(--border); font-weight: normal; }
+.badge-kev {
+    background: rgba(216, 74, 67, 0.15); color: #ff8b85; border: 1px solid rgba(216, 74, 67, 0.5);
+    text-transform: uppercase; letter-spacing: 0.04em; font-size: 0.68rem;
+}
+.vuln-card-body p { color: var(--text-dim); font-size: 0.82rem; line-height: 1.55; }
+.vuln-card-body strong { color: rgba(255, 255, 255, 0.95); }
+.vuln-card-body ul { font-size: 0.82rem; color: var(--text-dim); }
+.vuln-card-body a { word-break: break-word; }
+h4.mention-group {
+    margin: 1.5rem 0 0.5rem; font-family: var(--display); font-size: 0.95rem; font-weight: normal;
+    letter-spacing: 0.1em; color: var(--text); border: none; background: none; padding: 0;
+}
+
+/* archive */
+
+.archive-list { list-style: none; padding: 0; display: flex; flex-wrap: wrap; justify-content: center; gap: 0.5rem; }
+.archive-list li { margin: 0; }
+.archive-list a {
+    display: inline-block; font-family: var(--mono); font-size: 0.78rem;
+    color: white; text-decoration: none; padding: 0.35rem 0.8rem;
+    border: 1px solid var(--border); border-radius: 0.4em; transition: all 0.4s ease;
+}
+.archive-list a:hover { color: black; background: whitesmoke; border-color: whitesmoke; }
+
+/* animations */
+
+@keyframes slide-in-top {
+    from { opacity: 0; transform: translateY(-40px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+@keyframes float-in-left {
+    from { opacity: 0; transform: translateX(-40px); }
+    to { opacity: 1; transform: translateX(0); }
+}
+@keyframes fadeIn {
+    from { opacity: 0; }
+    to { opacity: 1; }
+}
+
+/* layout: news left, media panel right */
+
+.layout { display: grid; grid-template-columns: minmax(0, 1fr) 440px; gap: 3.5rem; align-items: start; }
+.news-side { min-width: 0; }
+.text-section { max-width: 1180px; margin: 0 auto; }
+.media-slot { align-self: stretch; }
+.media-sticky { position: sticky; top: 0; height: 100vh; display: flex; align-items: center; }
+.media-sticky .media-panel { max-height: calc(100vh - 2rem); overflow-y: auto; width: 100%; }
+.media-panel {
+    background: var(--surface); border: 1px solid rgba(255, 255, 255, 0.12);
+    border-radius: 1em; box-shadow: var(--shadow-card); padding: 0.9rem;
+}
+.media-panel h3 { margin: 0 0 0.6rem; font-family: var(--display); font-weight: normal; letter-spacing: 0.08em; font-size: 1rem; }
+.media-tabs { display: flex; flex-wrap: wrap; gap: 0.4rem; margin-bottom: 0.7rem; }
+.media-tab {
+    font: inherit; font-size: 0.75rem; color: var(--text-dim); background: transparent; cursor: pointer;
+    border: 1px solid rgba(255, 255, 255, 0.12); border-radius: 999px; padding: 0.2rem 0.7rem;
+}
+.media-tab.active, .media-tab:hover { color: black; background: whitesmoke; }
+.media-frame { display: none; }
+.media-frame.active { display: block; }
+.media-frame iframe { width: 100%; aspect-ratio: 16 / 9; border: 0; border-radius: 0.6em; background: #000; display: block; }
+.media-panel .audio-heading { margin: 1.4rem 0 0.4rem; font-family: var(--display); font-weight: normal; letter-spacing: 0.08em; font-size: 1rem; }
+.media-panel > h3:first-child { margin-top: 0; }
+.audio-card { padding: 0.7rem 0; border-top: 1px solid rgba(255, 255, 255, 0.08); }
+.audio-label { font-size: 0.7rem; color: var(--text-faint); letter-spacing: 0.08em; text-transform: uppercase; }
+.audio-title { font-size: 0.8rem; line-height: 1.4; margin: 0.2rem 0; }
+.audio-title a { color: var(--link); text-decoration: none; }
+.audio-card .item-date { font-size: 0.7rem; color: var(--text-faint); }
+.audio-card audio { width: 100%; height: 36px; margin-top: 0.4rem; }
+.media-open { display: inline-block; margin-top: 0.6rem; font-size: 0.75rem; color: var(--link); }
+
+/* responsive */
+
+/* very wide screens: main column centered on the page, media panel in the right margin */
+@media (min-width: 1900px) {
+    body { max-width: none; }
+    .layout { grid-template-columns: minmax(488px, 1fr) minmax(0, 1180px) minmax(488px, 1fr); gap: 0; }
+    .news-side { grid-column: 2; }
+    .media-slot { grid-column: 3; justify-self: end; width: 440px; }
+}
+@media (max-width: 1000px) {
+    .layout { grid-template-columns: minmax(0, 1fr); }
+    .media-slot { order: -1; align-self: auto; }
+    .media-sticky { position: static; height: auto; display: block; }
+    .media-sticky .media-panel { max-width: 480px; margin: 1.25rem auto 0; max-height: none; overflow: visible; }
+}
+@media (max-width: 760px) {
+    h1 { font-size: 1.5rem; }
+    .news-grid { grid-auto-columns: 260px; }
+}
+@media (max-width: 620px) {
+    body { font-size: 13px; }
+    .quick-nav { justify-content: flex-start; overflow-x: auto; flex-wrap: nowrap; }
+    .vuln-card { padding: 0.9rem 1rem; box-shadow: 0 0 3px rgba(0, 0, 0, 0.5), 0 3px 10px rgba(0, 0, 0, 0.5); }
+}
+</style>
+</head>
+<body>
+<div class="layout"><div class="news-side"><a class="back-link" href="../index.html">&larr; All reports</a><div class="page-header"><p class="eyebrow">Daily Digest</p><h1>Security Digest — 2026-12-16</h1></div><nav class="quick-nav">
+<a href="#security-news">Security</a>
+<a href="#breach-news">Breaches</a>
+<a href="#devsecops-news">DevSecOps</a>
+<a href="#cloud-news">Cloud</a>
+<a href="#vuln-tracking">Vulnerabilities</a>
+<a href="#archive">Archive</a>
+</nav><div class="row-header row-security" id="security-news"><span class="dot"></span><h2>Security News</h2><span class="count">87 items</span></div>
+<div class="news-grid-wrapper"><div class="news-grid"><div class="news-column"><h4>BleepingComputer</h4><ul><li><a href="https://www.bleepingcomputer.com/news/security/hackers-breach-redsys-payment-gateway-500-000-credit-cards-exposed/">Hackers breach Redsys payment gateway, 500,000 credit cards exposed</a><span class="item-date">Tue, 15 Dec 2026 15:53:52 -0500</span></li><li><a href="https://www.bleepingcomputer.com/news/security/ai-powered-attack-hijacked-deutz-serdia-updates-to-push-infostealer/">AI-powered attack hijacked DEUTZ SerDia updates to push infostealer</a><span class="item-date">Tue, 15 Dec 2026 15:00:03 -0500</span></li><li><a href="https://www.bleepingcomputer.com/news/security/hostile-harbor-phishing-kit-hijacks-microsoft-365-accounts-in-seconds/">Phishing kit hijacks 2,800 Microsoft 365 accounts in automated attacks</a><span class="item-date">Tue, 15 Dec 2026 11:18:25 -0500</span></li><li><a href="https://www.bleepingcomputer.com/news/security/trend-micro-discloses-data-breach-after-nemesiis-attacks/">Trend Micro discloses data breach after NemesIIS attacks</a><span class="item-date">Tue, 15 Dec 2026 11:00:30 -0500</span></li><li><a href="https://www.bleepingcomputer.com/news/security/cloud-security-credentials-can-be-rotated-but-trust-cant/">Cloud security: Credentials can be rotated, but trust can&#x27;t</a><span class="item-date">Tue, 15 Dec 2026 10:01:11 -0500</span></li><li><a href="https://www.bleepingcomputer.com/news/security/woolworths-reports-180-million-sales-loss-after-cyberattacks/">Woolworths reports $180 million sales loss after cyberattacks</a><span class="item-date">Tue, 15 Dec 2026 06:14:19 -0500</span></li><li><a href="https://www.bleepingcomputer.com/news/microsoft/microsoft-warns-of-performance-issues-after-november-windows-updates/">Microsoft warns of freezes, performance issues on PCs without TPM</a><span class="item-date">Tue, 15 Dec 2026 04:54:27 -0500</span></li><li><a href="https://www.bleepingcomputer.com/news/security/hackers-automate-nemesiis-exploitation-with-self-spreading-malware/">Hackers automate NemesIIS exploitation with self-spreading malware</a><span class="item-date">Tue, 15 Dec 2026 03:55:30 -0500</span></li><li><a href="https://www.bleepingcomputer.com/news/microsoft/microsoft-releases-out-of-band-hotpatch-to-fix-windows-startup-issues/">Microsoft pushes emergency hotpatch for Windows startup issues</a><span class="item-date">Tue, 15 Dec 2026 03:47:51 -0500</span></li><li><a href="https://www.bleepingcomputer.com/news/security/barnes-and-noble-discloses-data-breach-exposing-customer-info/">Barnes &amp; Noble discloses data breach exposing customer info</a><span class="item-date">Tue, 15 Dec 2026 02:29:12 -0500</span></li><li><a href="https://www.bleepingcomputer.com/news/security/hackers-poison-popup-maker-plugin-feed-to-backdoor-wordpress-websites/">Hackers poison Popup Maker plugin feed to backdoor WordPress websites</a><span class="item-date">Mon, 14 Dec 2026 16:56:54 -0500</span></li><li><a href="https://www.bleepingcomputer.com/news/security/official-windows-mailbird-installer-compromised-to-push-malware/">Official Windows Mailbird installer compromised to push malware</a><span class="item-date">Mon, 14 Dec 2026 15:59:49 -0500</span></li><li><a href="https://www.bleepingcomputer.com/news/security/critical-python-fastcore-flaw-unpatched-5-months-after-disclosure/">Critical Python fastcore flaw unpatched 5 months after disclosure</a><span class="item-date">Mon, 14 Dec 2026 14:32:22 -0500</span></li><li><a href="https://www.bleepingcomputer.com/news/security/akira-ransomware-disrupted-in-global-takedown-of-300-servers-domains/">Akira ransomware disrupted in global takedown of 300 servers, domains</a><span class="item-date">Mon, 14 Dec 2026 11:36:17 -0500</span></li><li><a href="https://www.bleepingcomputer.com/news/security/backup-is-now-a-security-control-building-the-2027-msp-stack/">Backup is now a security control: Building the 2027 MSP stack</a><span class="item-date">Mon, 14 Dec 2026 10:01:11 -0500</span></li></ul></div><div class="news-column"><h4>Dark Reading</h4><ul><li><a href="https://www.darkreading.com/threat-intelligence/kryptos-logics-ties-intellexa-reveals-scope-spyware-ecosystem">Kryptos Logic&#x27;s Ties to Intellexa Reveals Scope of Spyware Ecosystem</a><span class="item-date">Tue, 15 Dec 2026 22:27:20 GMT</span></li><li><a href="https://www.darkreading.com/cyber-risk/agentic-attack-german-engine-diagnostics-supply-chain">Agentic Attack on German Engine Diagnostics Rapidly Infects Supply Chain</a><span class="item-date">Tue, 15 Dec 2026 22:06:45 GMT</span></li><li><a href="https://www.darkreading.com/perimeter/softseal-flaw-hackers-spoof-100-brands-microsoft-365">&#x27;SoftSeal&#x27; Flaw Let Hackers Spoof 100+ Brands via Microsoft 365</a><span class="item-date">Tue, 15 Dec 2026 21:06:58 GMT</span></li><li><a href="https://www.darkreading.com/vulnerabilities-threats/self-spreading-nemesiis-worm-vulnerable-servers">Self-Spreading NemesIIS Worm Targeting Vulnerable Servers</a><span class="item-date">Tue, 15 Dec 2026 17:46:26 GMT</span></li><li><a href="https://www.darkreading.com/cyberattacks-data-breaches/lg-probe-south-korea-industrial-cyber-defenses">LG Probe Puts South Korea&#x27;s Industrial Cyber Defenses Under Scrutiny</a><span class="item-date">Tue, 15 Dec 2026 13:00:00 GMT</span></li><li><a href="https://www.darkreading.com/cyberattacks-data-breaches/us-government-agencies-hit-nemesiis-attacks">US Government Agencies Hit by AI-Driven NemesIIS Attacks</a><span class="item-date">Mon, 14 Dec 2026 22:32:08 GMT</span></li><li><a href="https://www.darkreading.com/cyberattacks-data-breaches/stormbamboo-nepali-disaster-phish-tibetans">StormBamboo Uses Nepali Disaster to Phish Tibetans</a><span class="item-date">Mon, 14 Dec 2026 20:49:59 GMT</span></li><li><a href="https://www.darkreading.com/cyberattacks-data-breaches/shai-hulud-returns-targeting-ai-agents">Shai-Hulud Returns, This Time Targeting AI Agents</a><span class="item-date">Mon, 14 Dec 2026 15:33:19 GMT</span></li></ul></div><div class="news-column"><h4>Help Net Security</h4><ul><li><a href="https://www.helpnetsecurity.com/2026/12/16/bloom-unauthorized-ai-commands-report/">Unapproved AI commands wipe directories, drop databases and overwrite shared code</a><span class="item-date">Wed, 16 Dec 2026 05:00:17 +0000</span></li><li><a href="https://www.helpnetsecurity.com/2026/12/15/radcom-neura-rca/">RADCOM Neura automates network troubleshooting with packet-level analysis</a><span class="item-date">Tue, 15 Dec 2026 14:24:40 +0000</span></li><li><a href="https://www.helpnetsecurity.com/2026/12/15/pkware-data-exposure-map/">PKWARE offers free data exposure map to guide post-quantum migration</a><span class="item-date">Tue, 15 Dec 2026 14:10:50 +0000</span></li><li><a href="https://www.helpnetsecurity.com/2026/12/15/viatrix-cloud-native-security-fabric-10-2/">Aviatrix makes post-quantum encryption the default for cloud connections</a><span class="item-date">Tue, 15 Dec 2026 14:03:46 +0000</span></li><li><a href="https://www.helpnetsecurity.com/2026/12/15/act-security-pickbucket-flaw/">Act Security uncovers PickBucket flaw in 30+ S3-compatible storage products</a><span class="item-date">Tue, 15 Dec 2026 14:00:18 +0000</span></li><li><a href="https://www.helpnetsecurity.com/2026/12/15/cve-2026-140097-vite-dev-server-vulnerability-exploited/">Exploited: Vite dev server vulnerability used to plant backdoors, grab AI and cloud credentials (CVE-2026-140097)</a><span class="item-date">Tue, 15 Dec 2026 13:14:58 +0000</span></li><li><a href="https://www.helpnetsecurity.com/2026/12/15/cloudflare-8-6-billion-agreement/">Cloudflare lands $8.6+ billion deal as AI agents drive up CPU demand</a><span class="item-date">Tue, 15 Dec 2026 12:33:13 +0000</span></li><li><a href="https://www.helpnetsecurity.com/2026/12/15/microsoft-365-softseal-spoofing-phishing/">Attackers got Microsoft’s own servers to vouch for phishing emails spoofing  over 100 brands</a><span class="item-date">Tue, 15 Dec 2026 12:31:29 +0000</span></li><li><a href="https://www.helpnetsecurity.com/2026/12/15/openai-skydive-chatgpt-feature/">OpenAI’s Skydive brings voice-driven computer control to ChatGPT</a><span class="item-date">Tue, 15 Dec 2026 11:41:15 +0000</span></li><li><a href="https://www.helpnetsecurity.com/2026/12/15/mailbird-next-windows-4-38-2-malware/">Malware slipped into official Mailbird installers and updates for Windows</a><span class="item-date">Tue, 15 Dec 2026 10:38:47 +0000</span></li></ul></div><div class="news-column"><h4>Krebs on Security</h4><ul><li><a href="https://krebsonsecurity.com/2026/12/ai-attack-tools-are-making-margin-calls-on-tech-debt/">AI Attack Tools are Making Margin Calls on Tech Debt</a><span class="item-date">Wed, 16 Dec 2026 03:00:29 +0000</span></li></ul></div><div class="news-column"><h4>SANS Internet Storm Center</h4><ul><li><a href="https://isc.sans.edu/diary/rss/33630">ISC Stormcast For Wednesday, December 16th, 2026 https://isc.sans.edu/podcastdetail/10220, (Wed, Dec 16th)</a><span class="item-date">Wed, 16 Dec 2026 04:25:11 GMT</span></li><li><a href="https://isc.sans.edu/diary/rss/33628">Who Can Pull the Plug on December 24?, (Wed, Dec 16th)</a><span class="item-date">Wed, 16 Dec 2026 00:11:40 GMT</span></li><li><a href="https://isc.sans.edu/diary/rss/33626">Apple Patches December 2026, (Tue, Dec 15th)</a><span class="item-date">Tue, 15 Dec 2026 13:33:19 GMT</span></li><li><a href="https://isc.sans.edu/diary/rss/33624">ISC Stormcast For Tuesday, December 15th, 2026 https://isc.sans.edu/podcastdetail/10218, (Tue, Dec 15th)</a><span class="item-date">Tue, 15 Dec 2026 02:00:03 GMT</span></li><li><a href="https://isc.sans.edu/diary/rss/33622">Multiple Stages Phishing with Lure Stored in an HTML &lt;div&gt;, (Mon, Dec 14th)</a><span class="item-date">Mon, 14 Dec 2026 06:30:32 GMT</span></li></ul></div><div class="news-column"><h4>Schneier on Security</h4><ul><li><a href="https://www.schneier.com/blog/archives/2026/12/ai-recovers-typing-from-audio.html">AI Recovers Typing from Audio</a><span class="item-date">2026-12-15T12:04:33Z</span></li><li><a href="https://www.schneier.com/blog/archives/2026/12/upcoming-speaking-engagements-63.html">Upcoming Speaking Engagements</a><span class="item-date">2026-12-14T17:10:06Z</span></li><li><a href="https://www.schneier.com/blog/archives/2026/12/ai-solves-j-o-mauborgones-1915-cipher.html">AI Solves J.O. Mauborgone’s 1915 Cipher</a><span class="item-date">2026-12-14T12:05:32Z</span></li></ul></div><div class="news-column"><h4>SecurityWeek</h4><ul><li><a href="https://www.securityweek.com/doppel-hits-1-25-billion-valuation-with-150-million-series-d-round/">Doppel Hits $1.25 Billion Valuation With $150 Million Series D Round</a><span class="item-date">Tue, 15 Dec 2026 17:26:33 +0000</span></li><li><a href="https://www.securityweek.com/aurascape-raises-55-million-in-series-b-funding/">Aurascape Raises $55 Million in Series B Funding</a><span class="item-date">Tue, 15 Dec 2026 16:32:56 +0000</span></li><li><a href="https://www.securityweek.com/cyberattack-leaves-shelves-empty-and-halts-online-shopping-at-australias-woolworths-grocery-stores/">Cyberattack Leaves Shelves Empty and Halts Online Shopping at Australia’s Woolworths Grocery Stores</a><span class="item-date">Tue, 15 Dec 2026 13:24:51 +0000</span></li><li><a href="https://www.securityweek.com/eu-sanctions-iranian-hackers-over-supermarket-refrigerator-attacks/">EU Sanctions Iranian Hackers Over Supermarket Refrigerator Attacks</a><span class="item-date">Tue, 15 Dec 2026 13:19:29 +0000</span></li><li><a href="https://www.securityweek.com/supply-chain-attack-on-engine-manufacturer-impacts-hundreds-of-organizations/">Supply Chain Attack on Engine Manufacturer Impacts Hundreds of Organizations</a><span class="item-date">Tue, 15 Dec 2026 12:54:33 +0000</span></li><li><a href="https://www.securityweek.com/vulnerability-exploited-in-chrome-among-347-fixed-by-apple/">Vulnerability Exploited in Chrome Among 347 Fixed by Apple</a><span class="item-date">Tue, 15 Dec 2026 12:28:46 +0000</span></li><li><a href="https://www.securityweek.com/webinar-today-testing-and-verifying-ai-agents/">Webinar Today: Testing and Verifying AI Agents</a><span class="item-date">Tue, 15 Dec 2026 12:00:00 +0000</span></li><li><a href="https://www.securityweek.com/us-security-firm-accused-of-arming-predator-spyware-maker-with-zero-days/">US Security Firm Accused of Arming Predator Spyware Maker With Zero-Days</a><span class="item-date">Tue, 15 Dec 2026 11:37:57 +0000</span></li><li><a href="https://www.securityweek.com/akira-ransomware-disrupted-bulletproof-hosting-provider-arrested/">Akira Ransomware Disrupted, Bulletproof Hosting Provider Arrested</a><span class="item-date">Tue, 15 Dec 2026 11:29:22 +0000</span></li><li><a href="https://www.securityweek.com/hacker-conversations-alon-noy-growing-generations-of-hackers-for-israel/">Hacker Conversations: Alon Noy – Growing Generations of Hackers for Israel</a><span class="item-date">Tue, 15 Dec 2026 07:56:38 +0000</span></li></ul></div><div class="news-column"><h4>The Hacker News</h4><ul><li><a href="https://thehackernews.com/2026/12/bex-supply-chain-attack-dumps.html">Bex Supply Chain Attack Dumps Production Secrets Into Public GitHub Actions Logs</a><span class="item-date">Tue, 15 Dec 2026 21:52:43 +0530</span></li><li><a href="https://thehackernews.com/2026/12/flawed-signatures-let-researchers.html">Flawed Signatures Let Researchers Recover 678 Bitcoin Taproot Private Keys That Held 103 BTC</a><span class="item-date">Tue, 15 Dec 2026 21:40:25 +0530</span></li><li><a href="https://thehackernews.com/2026/12/apple-ios-273-brings-back-icloud.html">Apple iOS 27.3 Brings Back iCloud Private Relay Bug Exposing Real IP Addresses</a><span class="item-date">Tue, 15 Dec 2026 19:57:17 +0530</span></li><li><a href="https://thehackernews.com/2026/12/2026-cyber-threat-trends-no-soc-can.html">2026 Cyber Threat Trends No SOC Can Afford to Ignore in 2027</a><span class="item-date">Tue, 15 Dec 2026 18:10:00 +0530</span></li><li><a href="https://thehackernews.com/2026/12/suspected-ai-agent-exploits-critical.html">Suspected AI Agent Exploits Critical Citrix NetScaler Flaw, Steals Configs in Six-Hour Attack</a><span class="item-date">Tue, 15 Dec 2026 18:05:00 +0530</span></li><li><a href="https://thehackernews.com/2026/12/citizen-developer-security-why-every.html">Citizen Developer Security: Why Every Developer Needs Guardrails as the Credential Layer Expands</a><span class="item-date">Tue, 15 Dec 2026 16:30:00 +0530</span></li><li><a href="https://thehackernews.com/2026/12/self-spreading-worm-exploits-critical.html">Self-Spreading Worm Exploits Critical ASP.NET RCE Flaw to Infect Microsoft IIS Servers</a><span class="item-date">Tue, 15 Dec 2026 14:57:30 +0530</span></li><li><a href="https://thehackernews.com/2026/12/19-malicious-firefox-extensions-target.html">19 Malicious Firefox Extensions Target Corporate Banking Passwords, Cookies, and One-Time Codes</a><span class="item-date">Tue, 15 Dec 2026 14:16:42 +0530</span></li><li><a href="https://thehackernews.com/2026/12/microsoft-365-flaw-let-attackers-spoof.html">Microsoft 365 Flaw Let Attackers Spoof Over 100 Brands and Bypass Email Authentication</a><span class="item-date">Mon, 14 Dec 2026 22:31:55 +0530</span></li><li><a href="https://thehackernews.com/2026/12/police-seize-over-300-servers-and.html">Police Seize Over 300 Servers and Domains, €3 Million in Akira Ransomware Takedown</a><span class="item-date">Mon, 14 Dec 2026 22:22:05 +0530</span></li><li><a href="https://thehackernews.com/2026/12/recap-microsoft-iis-0-day-iphone.html">⚡ Recap: Microsoft IIS 0-Day, iPhone Spyware, Crypto Wallet Implants, Fake AI Tools and More</a><span class="item-date">Mon, 14 Dec 2026 21:07:39 +0530</span></li><li><a href="https://thehackernews.com/2026/12/researchers-identify-kryptos-logic-as.html">Researchers Identify Kryptos Logic as Supplier of Zero-Days Used in Predator Spyware Attacks</a><span class="item-date">Mon, 14 Dec 2026 18:46:33 +0530</span></li><li><a href="https://thehackernews.com/2026/12/official-zotero-mcp-server-release.html">Zotero MCP Server Release Hijacked to Deliver Malware for Windows and macOS</a><span class="item-date">Mon, 14 Dec 2026 18:46:08 +0530</span></li><li><a href="https://thehackernews.com/2026/12/your-cicd-pipeline-has-production.html">Your CI/CD Pipeline Has Production Access. Who Controls It?</a><span class="item-date">Mon, 14 Dec 2026 17:10:03 +0530</span></li><li><a href="https://thehackernews.com/2026/12/malware-found-in-official-mailbird.html">Malware Found in Official Mailbird Email Client Installers and In-App Updates for Windows</a><span class="item-date">Mon, 14 Dec 2026 16:29:08 +0530</span></li></ul></div><div class="news-column"><h4>The Record</h4><ul><li><a href="https://therecord.media/myanmar-scam-centers-chinese-national-charged-internet-services">Chinese national charged for providing internet services to Myanmar scam compounds</a><span class="item-date">Tue, 15 Dec 2026 19:31:00 GMT</span></li><li><a href="https://therecord.media/metlife-confirms-cyberattack-that-exposed-data-on-employee-benefits-portals">MetLife confirms cyberattack that exposed data on employee benefits portals</a><span class="item-date">Tue, 15 Dec 2026 18:26:00 GMT</span></li><li><a href="https://therecord.media/radnet-radiology-company-reports-cyberattacks">Healthcare imaging giant RadNet reports multiple AI-backed cyber intrusions</a><span class="item-date">Tue, 15 Dec 2026 16:11:00 GMT</span></li><li><a href="https://therecord.media/ukraine-sbu-operation-against-scam-centers">Ukraine busts call center networks that used deepfakes, dating scams to steal money</a><span class="item-date">Tue, 15 Dec 2026 14:05:00 GMT</span></li><li><a href="https://therecord.media/ransomware-kazu-morocco-arrest">Kazu ransomware suspect arrested in Morocco after US, New Zealand take down infrastructure</a><span class="item-date">Mon, 14 Dec 2026 20:00:00 GMT</span></li></ul></div><div class="news-column"><h4>The Register</h4><ul><li><a href="https://www.theregister.com/security/2026/12/16/security-vendor-trend-micros-japanese-operation-succumbs-to-nemesiis-attack/5316920">Security vendor Trend Micro’s Japanese operation succumbs to NemesIIS attack</a><span class="item-date">Wed, 16 Dec 2026 03:50:45 +0000</span></li><li><a href="https://www.theregister.com/ai-and-ml/2026/12/16/openai-floats-a-technique-that-makes-exploits-become-more-effective-as-they-run/5316880">OpenAI floats a technique that makes exploits become more effective as they run</a><span class="item-date">Wed, 16 Dec 2026 00:27:41 +0000</span></li><li><a href="https://www.theregister.com/security/2026/12/15/critical-vmware-vcenter-auth-bypass-bug-exploited-to-hijack-sso-directory-and-steal-secrets/5316858">Critical VMware vCenter auth-bypass bug exploited to hijack SSO directory and steal secrets</a><span class="item-date">Tue, 15 Dec 2026 22:21:04 +0000</span></li><li><a href="https://www.theregister.com/security/2026/12/15/researcher-forfeits-bug-bounty-publishes-ios-sandbox-escape-zero-day/5316850">Researcher forfeits bug bounty, publishes iOS sandbox escape zero day</a><span class="item-date">Tue, 15 Dec 2026 21:58:23 +0000</span></li><li><a href="https://www.theregister.com/ai-and-ml/2026/12/15/i-spy-with-my-little-ai/5316838">I spy with my little AI</a><span class="item-date">Tue, 15 Dec 2026 21:08:31 +0000</span></li><li><a href="https://www.theregister.com/security/2026/12/15/nemesiis-worm-comes-alive-hunts-and-infects-unpatched-microsoft-iis-servers/5316807">NemesIIS worm comes alive, hunts and infects unpatched Microsoft IIS servers</a><span class="item-date">Tue, 15 Dec 2026 19:44:59 +0000</span></li><li><a href="https://www.theregister.com/ai-and-ml/2026/12/15/oracle-ai-cloud-backlog-takes-a-hit-from-us-chip-restrictions/5316690">Oracle AI cloud backlog takes a hit from US chip restrictions</a><span class="item-date">Tue, 15 Dec 2026 18:38:00 +0000</span></li><li><a href="https://www.theregister.com/security/2026/12/15/macbook-jiggles-caught-on-sensors-let-researchers-log-keystrokes/5316780">MacBook jiggles caught on sensors let researchers log keystrokes</a><span class="item-date">Tue, 15 Dec 2026 17:59:00 +0000</span></li><li><a href="https://www.theregister.com/security/2026/12/15/mailbird-tells-windows-users-to-reinstall-os-after-malware-found-in-official-downloads/5316702">Mailbird tells Windows users to reinstall OS after malware found in official downloads</a><span class="item-date">Tue, 15 Dec 2026 17:33:00 +0000</span></li><li><a href="https://www.theregister.com/os-platforms/2026/12/15/windows-11-throws-a-tpm-tantrum-after-november-update/5316678">Windows 11 throws a TPM tantrum after November update</a><span class="item-date">Tue, 15 Dec 2026 16:28:00 +0000</span></li><li><a href="https://www.theregister.com/ai-and-ml/2026/12/15/sponsored-ai-agents-be-prepared-to-fail/5315802">AI agents: be prepared to fail</a><span class="item-date">Tue, 15 Dec 2026 16:00:00 +0000</span></li><li><a href="https://www.theregister.com/security/2026/12/15/apple-delays-watch-features-that-overheard-more-than-wearers-bargained-for/5316696">Apple delays Watch features that overheard more than wearers bargained for</a><span class="item-date">Tue, 15 Dec 2026 15:46:00 +0000</span></li><li><a href="https://www.theregister.com/security/2026/12/15/data-grabbing-grinches-target-sainsburys-christmas-food-orders/5316723">Data-grabbing grinches target Sainsbury&#x27;s Christmas food orders</a><span class="item-date">Tue, 15 Dec 2026 14:51:57 +0000</span></li><li><a href="https://www.theregister.com/storage/2026/12/15/backblaze-says-ai-hard-disk-shortage-limits-its-choice-of-drives/5316684">Backblaze says AI hard disk shortage limits its choice of drives</a><span class="item-date">Tue, 15 Dec 2026 14:07:00 +0000</span></li><li><a href="https://www.theregister.com/applications/2026/12/15/brit-competition-cops-order-meta-to-let-rival-ai-agents-back-into-whatsapp/5316672">Brit competition cops order Meta to let rival AI agents back into WhatsApp</a><span class="item-date">Tue, 15 Dec 2026 13:29:00 +0000</span></li></ul></div></div></div>
+<div class="row-header row-breach" id="breach-news"><span class="dot"></span><h2>Breaches &amp; Incidents</h2><span class="count">44 items</span></div>
+<div class="news-grid-wrapper"><div class="news-grid"><div class="news-column"><h4>HIPAA Journal</h4><ul><li><a href="https://www.hipaajournal.com/akira-ransomware-group-disruption/">International Law Enforcement Operation Disrupts Akira Ransomware Group</a><span class="item-date">Tue, 15 Dec 2026 19:11:03 +0000</span></li><li><a href="https://www.hipaajournal.com/southwest-orthopedic-praxis-emr-green-clinic-greater-mental-health-ny-data-breaches/">Praxis EMR Listed by Three Threat Groups; Three More Ransomware Attacks Confirmed</a><span class="item-date">Tue, 15 Dec 2026 17:15:59 +0000</span></li><li><a href="https://www.hipaajournal.com/healthcare-data-breach-statistics/">Healthcare Data Breach Statistics – Updated for 2026</a><span class="item-date">Tue, 15 Dec 2026 07:30:48 +0000</span></li><li><a href="https://www.hipaajournal.com/hipaa-violation-cases/">HIPAA Violation Cases: Types &amp; Consequences</a><span class="item-date">Mon, 14 Dec 2026 23:17:33 +0000</span></li><li><a href="https://www.hipaajournal.com/bifork-valley-hospital-data-breach-settlement/">Bigfork Valley Hospital Settles Class Action Data Breach Lawsuit</a><span class="item-date">Mon, 14 Dec 2026 16:35:14 +0000</span></li><li><a href="https://www.hipaajournal.com/revspring-data-breach/">RevSpring Data Breach Affects 2.2 Million Patients</a><span class="item-date">Mon, 14 Dec 2026 16:22:43 +0000</span></li></ul></div><div class="news-column"><h4>Infosecurity Magazine</h4><ul><li><a href="https://www.infosecurity-magazine.com/news/pendlock-rust-backdoor-attacker/">Pendlock Backdoor Waits for Attacker Sign-Off Before Deploying</a><span class="item-date">Tue, 15 Dec 2026 16:00:00 GMT</span></li><li><a href="https://www.infosecurity-magazine.com/news/nemesiis-worm-ransomware-iis/">NemesIIS Attacks Escalate as Worm Hunts Vulnerable IIS Servers</a><span class="item-date">Tue, 15 Dec 2026 15:00:00 GMT</span></li><li><a href="https://www.infosecurity-magazine.com/news/eu-sanctions-iranian-fridge/">EU Sanctions Iranian Hacking Group Over Fridge Cyber-Attacks in France and Europe</a><span class="item-date">Tue, 15 Dec 2026 13:45:00 GMT</span></li><li><a href="https://www.infosecurity-magazine.com/news/attackers-exploit-legacy/">Attackers Ramp Up Exploit Attempts of Legacy Vulnerabilities</a><span class="item-date">Tue, 15 Dec 2026 11:15:00 GMT</span></li><li><a href="https://www.infosecurity-magazine.com/news/g7-new-advice-boost-sme/">G7 Issues New Advice to Boost SME Cybersecurity</a><span class="item-date">Tue, 15 Dec 2026 10:30:00 GMT</span></li><li><a href="https://www.infosecurity-magazine.com/news/top-cryptographers-call-loosening/">Top Cryptographers Call for Loosening of AI Research Restrictions</a><span class="item-date">Tue, 15 Dec 2026 10:00:00 GMT</span></li><li><a href="https://www.infosecurity-magazine.com/news/vite-flaw-ai-coding-tool-logins/">Vite Flaw Exploited to Steal AI Coding Tool Logins</a><span class="item-date">Mon, 14 Dec 2026 16:00:00 GMT</span></li><li><a href="https://www.infosecurity-magazine.com/news/law-enforcement-operation-akira/">Global Law Enforcement Operation Targets Akira Ransomware Gang</a><span class="item-date">Mon, 14 Dec 2026 15:43:00 GMT</span></li><li><a href="https://www.infosecurity-magazine.com/news/uk-fsb-centre-16-energy-cyber/">UK Blames Russia&#x27;s FSB For June Cyber-Attack on Energy Sector</a><span class="item-date">Mon, 14 Dec 2026 14:30:00 GMT</span></li><li><a href="https://www.infosecurity-magazine.com/news/monash-ivf-data-published/">Monash IVF Patient Data Published Online Following Cyber-Attack</a><span class="item-date">Mon, 14 Dec 2026 13:45:00 GMT</span></li><li><a href="https://www.infosecurity-magazine.com/news/law-enforcement-dismantles-kazu/">International Law Enforcement Dismantles Kazu Ransomware Operation</a><span class="item-date">Mon, 14 Dec 2026 11:35:00 GMT</span></li><li><a href="https://www.infosecurity-magazine.com/news/uk-holds-largest-ever-cyberattack/">UK Holds Largest Ever Cyber-Attack Exercise</a><span class="item-date">Mon, 14 Dec 2026 10:15:00 GMT</span></li><li><a href="https://www.infosecurity-magazine.com/news/us-govt-sites-compromised-nemesiis/">Scores of US Government Sites Compromised by NemesIIS and ARTEX</a><span class="item-date">Mon, 14 Dec 2026 08:57:00 GMT</span></li></ul></div><div class="news-column"><h4>Ransomware.live</h4><ul><li><a href="https://www.ransomware.live/id/V2lfX19fIExfXyBGX19fQFN1Yi1Sb3Nh">🏴‍☠️ Sub-rosa has just published a new victim : Wi____ L__ F___</a><span class="item-date">Wed, 16 Dec 2026 04:26:06 +0000</span></li><li><a href="https://www.ransomware.live/id/TGluY29sbiBHdXN0YWZzb24gJiBDZXJjb3NAV2FsbHN0cmVldA">🏴‍☠️ Wallstreet has just published a new victim : Lincoln Gustafson &amp; Cercos</a><span class="item-date">Wed, 16 Dec 2026 03:01:35 +0000</span></li><li><a href="https://www.ransomware.live/id/VmFuZGEgUGhhcm1hY2V1dGljYWxzQFZvcnRleA">🏴‍☠️ Vortex has just published a new victim : Vanda Pharmaceuticals</a><span class="item-date">Wed, 16 Dec 2026 03:01:12 +0000</span></li><li><a href="https://www.ransomware.live/id/Q2xpbkNob2ljZSBJbmNAVm9ydGV4">🏴‍☠️ Vortex has just published a new victim : ClinChoice Inc</a><span class="item-date">Wed, 16 Dec 2026 03:00:37 +0000</span></li><li><a href="https://www.ransomware.live/id/VmVyYWN5dGUsIEluYy5AVm9ydGV4">🏴‍☠️ Vortex has just published a new victim : Veracyte, Inc.</a><span class="item-date">Wed, 16 Dec 2026 03:00:00 +0000</span></li><li><a href="https://www.ransomware.live/id/QmlvTWFyaW5AVm9ydGV4">🏴‍☠️ Vortex has just published a new victim : BioMarin</a><span class="item-date">Wed, 16 Dec 2026 02:59:25 +0000</span></li><li><a href="https://www.ransomware.live/id/R3J1cG8gUHJpbHV4QEFvcWlu">🏴‍☠️ Aoqin has just published a new victim : Grupo Prilux</a><span class="item-date">Wed, 16 Dec 2026 00:20:41 +0000</span></li><li><a href="https://www.ransomware.live/id/TUVEWEpPUkRBTkBTYW5ndWlz">🏴‍☠️ Sanguis has just published a new victim : MEDXJORDAN</a><span class="item-date">Wed, 16 Dec 2026 00:00:03 +0000</span></li><li><a href="https://www.ransomware.live/id/UElOVFUgRklOVEVDSEBTYW5ndWlz">🏴‍☠️ Sanguis has just published a new victim : PINTU FINTECH</a><span class="item-date">Tue, 15 Dec 2026 23:59:08 +0000</span></li><li><a href="https://www.ransomware.live/id/QlNIIEJBSFJBSU4gSE9TUElUQUxAU2FuZ3Vpcw">🏴‍☠️ Sanguis has just published a new victim : BSH BAHRAIN HOSPITAL</a><span class="item-date">Tue, 15 Dec 2026 23:58:31 +0000</span></li><li><a href="https://www.ransomware.live/id/QklPTEFCIC8gUEFZRk9SVEBTYW5ndWlz">🏴‍☠️ Sanguis has just published a new victim : BIOLAB / PAYFORT</a><span class="item-date">Tue, 15 Dec 2026 23:57:55 +0000</span></li><li><a href="https://www.ransomware.live/id/cG1wIGluY0BpbmNyYW5zb20">🏴‍☠️ Incransom has just published a new victim : pmp inc</a><span class="item-date">Tue, 15 Dec 2026 23:37:51 +0000</span></li><li><a href="https://www.ransomware.live/id/QXZpb25pY3MgVGVzdCAmIEFuYWx5c2lzIENvcnBvcmF0aW9uQGluY3JhbnNvbQ">🏴‍☠️ Incransom has just published a new victim : Avionics Test &amp; Analysis Corporation</a><span class="item-date">Tue, 15 Dec 2026 22:45:46 +0000</span></li><li><a href="https://www.ransomware.live/id/QmlyZERvZyBNZWRpYUBTcGlyYWxz">🏴‍☠️ Spirals has just published a new victim : BirdDog Media</a><span class="item-date">Tue, 15 Dec 2026 21:25:32 +0000</span></li><li><a href="https://www.ransomware.live/id/bWVnYXBhbGFjZWhvdGVsLmNvbUBHb3Jnb25h">🏴‍☠️ Gorgona has just published a new victim : megapalacehotel.com</a><span class="item-date">Tue, 15 Dec 2026 21:21:42 +0000</span></li></ul></div><div class="news-column"><h4>Security Affairs</h4><ul><li><a href="https://securityaffairs.com/205642/cyber-crime/trend-micro-confirms-partner-portal-leak-after-nemesiis-attack.html">Trend Micro Confirms Partner Portal Leak After NemesIIS Attack</a><span class="item-date">Tue, 15 Dec 2026 22:07:13 +0000</span></li><li><a href="https://securityaffairs.com/205629/cyber-warfare-2/eu-targets-irgc-cyber-unit-over-attacks-on-supermarkets-and-hydro-plants.html">EU Targets IRGC Cyber Unit Over Attacks on Supermarkets and Hydro Plants</a><span class="item-date">Tue, 15 Dec 2026 15:31:36 +0000</span></li><li><a href="https://securityaffairs.com/205607/hacking/eset-identified-a-self-spreading-worm-that-exploits-the-nemesiis-vulnerability.html">ESET identified a self-spreading worm that exploits the NemesIIS vulnerability</a><span class="item-date">Tue, 15 Dec 2026 10:03:39 +0000</span></li><li><a href="https://securityaffairs.com/205588/cyber-crime/new-zealand-police-seize-infrastructure-in-kazu-ransomware-investigation.html">New Zealand Police Seize Infrastructure in KAZU Ransomware Investigation</a><span class="item-date">Tue, 15 Dec 2026 09:17:10 +0000</span></li><li><a href="https://securityaffairs.com/205569/ai/ai-assisted-supply-chain-attack-hits-hundreds-of-organizations-through-deutz-software.html">AI-Assisted Supply Chain Attack Hits Hundreds of Organizations Through DEUTZ Software</a><span class="item-date">Tue, 15 Dec 2026 08:29:01 +0000</span></li><li><a href="https://securityaffairs.com/205549/cyber-crime/akira-ransomware-gang-disrupted-one-arrest-and-eur-3-million-seized.html">Akira Ransomware Gang Disrupted: One Arrest and EUR 3 Million Seized</a><span class="item-date">Mon, 14 Dec 2026 21:39:01 +0000</span></li><li><a href="https://securityaffairs.com/205495/security/hackers-exploit-microsoft-iis-flaw-to-target-hundreds-of-government-agencies-including-nasa-and-energy-department.html">Hackers Exploit Microsoft IIS Flaw to Target Hundreds of Government Agencies, including NASA and Energy Department</a><span class="item-date">Mon, 14 Dec 2026 19:25:59 +0000</span></li><li><a href="https://securityaffairs.com/205512/security/uk-accuses-russian-fsb-unit-of-targeting-energy-infrastructure.html">UK Accuses Russian FSB Unit of Targeting Energy Infrastructure</a><span class="item-date">Mon, 14 Dec 2026 13:45:46 +0000</span></li><li><a href="https://securityaffairs.com/205496/cyber-crime/reserve-bank-goes-offline-as-new-zealand-faces-rising-cyber-threats.html">Reserve Bank Goes Offline as New Zealand Faces Rising Cyber Threats</a><span class="item-date">Mon, 14 Dec 2026 10:43:36 +0000</span></li><li><a href="https://securityaffairs.com/205481/hacking/woolworths-puts-a-a180-million-price-on-a-week-of-cyber-attacks.html">Woolworths Puts a A$180 Million Price on a Week of Cyber Attacks</a><span class="item-date">Mon, 14 Dec 2026 08:57:55 +0000</span></li></ul></div></div></div>
+<div class="row-header row-devsecops" id="devsecops-news"><span class="dot"></span><h2>DevSecOps News</h2><span class="count">10 items</span></div>
+<div class="news-grid-wrapper"><div class="news-grid"><div class="news-column"><h4>GitGuardian Blog</h4><ul><li><a href="https://blog.gitguardian.com/revoke-first-kill-leaked-secrets-at-ai-attack-speed/">Revoke First: Kill Leaked Secrets at AI Attack Speed</a><span class="item-date">Tue, 15 Dec 2026 16:30:00 GMT</span></li><li><a href="https://blog.gitguardian.com/citizen-developer-governance/">Citizen Developer Governance: Securing the Credentials Behind AI-Built Apps and Automations</a><span class="item-date">Tue, 15 Dec 2026 16:00:00 GMT</span></li><li><a href="https://blog.gitguardian.com/ai-hulud-reused-github-accounts/">AI Hulud Reused GitHub Accounts Already Abused in wfx-loot</a><span class="item-date">Mon, 14 Dec 2026 16:23:45 GMT</span></li><li><a href="https://blog.gitguardian.com/aws-sts-getscopedcredentials/">Scoped Down and Short-Lived: Why AWS GetScopedCredentials Is a Big Step Away From Standing Access</a><span class="item-date">Mon, 14 Dec 2026 16:00:00 GMT</span></li></ul></div><div class="news-column"><h4>GitHub Security Blog</h4><ul><li><a href="https://blog.github.com/ai-and-ml/github-copilot/how-github-copilot-fusion-can-save-energy-on-coding-agent-tasks/">How GitHub Copilot Fusion can save energy on coding agent tasks</a><span class="item-date">Tue, 15 Dec 2026 16:00:00 +0000</span></li></ul></div><div class="news-column"><h4>OpenSSF Blog</h4><ul><li><a href="https://openssf.org/policy/2026/12/15/why-upstream-downstream-collaboration-is-critical-for-the-cra-to-succeed-tech-talk/">Why upstream-downstream collaboration is critical for the CRA to succeed | Tech Talk</a><span class="item-date">Tue, 15 Dec 2026 22:06:21 +0000</span></li><li><a href="https://openssf.org/podcast/2026/12/15/whats-in-the-soss-podcast-79-s3e31-2026-year-end-wrap-up-the-guest-who-changed-your-mind/">What’s in the SOSS? Podcast #79 – S3E31 2026 Year End Wrap Up: The Guest Who Changed Your Mind</a><span class="item-date">Tue, 15 Dec 2026 15:02:34 +0000</span></li><li><a href="https://openssf.org/blog/2026/12/14/tech-talk-recap-how-upstream-contribution-minimizes-technical-debt-and-streamlines-cra-reporting/">Tech Talk Recap: How Upstream Contribution Minimizes Technical Debt and Streamlines CRA Reporting</a><span class="item-date">Mon, 14 Dec 2026 16:15:15 +0000</span></li></ul></div><div class="news-column"><h4>Snyk Blog</h4><ul><li><a href="https://snyk.io/blog/planning-your-post-quantum-migration-snyk/">From NSA Guidance to Action: Planning Your Post-Quantum Migration with Snyk</a><span class="item-date">Tue, 15 Dec 2026 04:00:00 GMT</span></li></ul></div><div class="news-column"><h4>Sonatype Blog</h4><ul><li><a href="https://www.sonatype.com/blog/how-ci/cd-strains-open-source-and-what-teams-can-do">How CI/CD Strains Open Source and What Teams Can Do</a><span class="item-date">Tue, 15 Dec 2026 11:00:02 GMT</span></li></ul></div></div></div>
+<div class="row-header row-cloud" id="cloud-news"><span class="dot"></span><h2>Cloud News</h2><span class="count">41 items</span></div>
+<div class="news-grid-wrapper"><div class="news-grid"><div class="news-column"><h4>AWS News Blog</h4><ul><li><a href="https://aws.amazon.com/blogs/aws/aws-ops-agent-for-finops-preview-analyze-costs-across-your-organization-in-aws-organizations-and-ask-cost-questions-from-aws-ops-agent/">AWS Ops Agent for FinOps (preview): Analyze costs across your organization in AWS Organizations and ask cost questions from AWS Ops Agent</a><span class="item-date">Mon, 14 Dec 2026 16:30:02 +0000</span></li></ul></div><div class="news-column"><h4>AWS Security Blog</h4><ul><li><a href="https://aws.amazon.com/blogs/security/introducing-the-landing-zone-accelerator-on-aws-universal-configuration-and-lza-compliance-workbook/">Introducing the Landing Zone Accelerator on AWS Universal Configuration and LZA Compliance Workbook</a><span class="item-date">Tue, 15 Dec 2026 18:21:22 +0000</span></li><li><a href="https://aws.amazon.com/blogs/security/extend-aws-sign-in-duration-up-to-90-days-for-aws-cli-sdk-and-mcp/">Extend AWS sign-in duration up to 90 days for AWS CLI, SDK, and MCP</a><span class="item-date">Mon, 14 Dec 2026 20:05:50 +0000</span></li></ul></div><div class="news-column"><h4>CNCF Blog</h4><ul><li><a href="https://www.cncf.io/blog/2026/12/15/whats-on-the-agenda-in-barcelona-the-kubecon-cloudnativecon-europe-2027-schedule-is-live/">What’s on the agenda in Barcelona? The KubeCon + CloudNativeCon Europe 2027 schedule is live</a><span class="item-date">Tue, 15 Dec 2026 16:27:28 +0000</span></li><li><a href="https://www.cncf.io/blog/2026/12/15/the-platform-must-account-for-what-its-agents-do/">The platform must account for what its agents do</a><span class="item-date">Tue, 15 Dec 2026 12:30:00 +0000</span></li><li><a href="https://www.cncf.io/blog/2026/12/14/what-carries-over-from-nginx-to-gateway-api-and-what-comes-next/">What carries over from NGINX to Gateway API, and what comes next</a><span class="item-date">Mon, 14 Dec 2026 21:54:37 +0000</span></li><li><a href="https://www.cncf.io/blog/2026/12/14/prompt-injection-evals-six-models-one-boundary-nothing-left-the-company/">Prompt injection evals: Six models, one boundary, nothing left the company</a><span class="item-date">Mon, 14 Dec 2026 12:30:00 +0000</span></li></ul></div><div class="news-column"><h4>Cloudflare Blog</h4><ul><li><a href="https://blog.cloudflare.com/terms-and-privacy-policy-update/">Building for the next era: Updates to Cloudflare’s Privacy Policy and Subscription Agreements</a><span class="item-date">Mon, 14 Dec 2026 17:16:25 GMT</span></li><li><a href="https://blog.cloudflare.com/programmable-flow-protection-ga/">Programmable Flow Protection is now generally available</a><span class="item-date">Mon, 14 Dec 2026 14:00:00 GMT</span></li></ul></div><div class="news-column"><h4>Google Cloud Blog</h4><ul><li><a href="https://cloud.google.com/blog/products/networking/make-your-website-ai-crawler-ready-with-cloud-cdn/">Is your website AI-crawler ready? How to optimize content so bots can read it</a><span class="item-date">Tue, 15 Dec 2026 17:00:00 +0000</span></li><li><a href="https://cloud.google.com/blog/products/networking/introducing-source-based-nat-rules/">Introducing source-based NAT rules: Deterministic egress on one managed gateway</a><span class="item-date">Tue, 15 Dec 2026 17:00:00 +0000</span></li><li><a href="https://cloud.google.com/blog/products/databases/semantic-caching-with-memorystore-for-valkey-on-google-cloud/">Optimizing token usage with semantic caching</a><span class="item-date">Tue, 15 Dec 2026 17:00:00 +0000</span></li><li><a href="https://cloud.google.com/blog/topics/developers-practitioners/run-langgraph-claude-agent-sdk-agents-with-agents-cli/">Running LangGraph, Claude Agent SDK, and custom hooks with Agents CLI</a><span class="item-date">Tue, 15 Dec 2026 17:00:00 +0000</span></li><li><a href="https://cloud.google.com/blog/products/data-analytics/build-geospatial-ai-agents-with-adk-skills-on-google-cloud/">Query Google Maps Platform Geospatial Analytics in BigQuery with AI agents and skills</a><span class="item-date">Tue, 15 Dec 2026 17:00:00 +0000</span></li><li><a href="https://cloud.google.com/blog/products/media-entertainment/same-gpus-27x-faster-how-snap-accelerated-recommendation-rl-with-gke/">How Snap cut reinforcement learning time 2.7x on GKE — with the same GPUs</a><span class="item-date">Tue, 15 Dec 2026 17:00:00 +0000</span></li><li><a href="https://cloud.google.com/blog/topics/developers-practitioners/from-lean-to-everyday-qa-formal-methods-for-technical-docs/">From Lean to everyday QA: Formal methods for technical docs</a><span class="item-date">Tue, 15 Dec 2026 14:00:00 +0000</span></li><li><a href="https://cloud.google.com/blog/products/data-analytics/how-dataflow-streaming-engine-rebuilt-shuffle-and-state-commits/">Under the hood of Dataflow Streaming: Rebuilding shuffle delivery and state commits</a><span class="item-date">Mon, 14 Dec 2026 17:00:00 +0000</span></li><li><a href="https://cloud.google.com/blog/products/networking/gke-granular-nat/">GKE granular NAT: Predictable egress IPs for every namespace, with no proxy fleets</a><span class="item-date">Mon, 14 Dec 2026 17:00:00 +0000</span></li><li><a href="https://cloud.google.com/blog/products/ai-machine-learning/how-pyltech-automated-its-project-delivery-governance-with-the-gemini-agent/">How Pyl.Tech automated its project delivery governance with the Gemini agent</a><span class="item-date">Mon, 14 Dec 2026 14:00:00 +0000</span></li><li><a href="https://cloud.google.com/blog/products/media-entertainment/why-fast-wrong-answers-break-autonomous-ai-and-the-right-approach-to-fix-it/">Why “fast wrong answers” break autonomous AI — and the right approach to fix it</a><span class="item-date">Mon, 14 Dec 2026 13:00:00 +0000</span></li></ul></div><div class="news-column"><h4>Kubernetes Blog</h4><ul><li><a href="https://kubernetes.io/blog/2026/12/15/sorona-statement/">Joint Statement on sorona.xyz and Vulnerability Disclosures</a><span class="item-date">Tue, 15 Dec 2026 00:00:00 +0000</span></li></ul></div><div class="news-column"><h4>Microsoft Azure Blog</h4><ul><li><a href="https://azure.microsoft.com/en-us/blog/the-path-from-ai-spend-to-ai-value-runs-through-your-infrastructure/">The path from AI spend to AI value runs through your infrastructure</a><span class="item-date">Mon, 14 Dec 2026 17:00:00 +0000</span></li></ul></div><div class="news-column"><h4>Microsoft Security Blog</h4><ul><li><a href="https://www.microsoft.com/en-us/security/blog/2026/12/15/microsoft-named-an-overall-leader-in-the-kuppingercole-analysts-leadership-compass-ai-spm-2026/">Microsoft named an Overall Leader in the KuppingerCole Analysts Leadership Compass AI-SPM 2026</a><span class="item-date">Tue, 15 Dec 2026 19:15:00 +0000</span></li><li><a href="https://www.microsoft.com/en-us/security/blog/2026/12/14/agentic-offensive-framework-used-software-supply-chain-attack-affecting-hundreds/">Agentic offensive framework used in software supply chain attack affecting hundreds</a><span class="item-date">Mon, 14 Dec 2026 18:45:07 +0000</span></li></ul></div><div class="news-column"><h4>The New Stack</h4><ul><li><a href="https://thenewstack.io/hex-duckdb-agentic-analytics/">Why AWS and Hex are betting on DuckDB as AI agents drive up query costs</a><span class="item-date">Wed, 16 Dec 2026 00:00:40 +0000</span></li><li><a href="https://thenewstack.io/ai-agents-rust-migration/">AI rewrote legacy code and passed 4,339 tests — but the job wasn’t done</a><span class="item-date">Tue, 15 Dec 2026 22:21:04 +0000</span></li><li><a href="https://thenewstack.io/open-model-inference-economics/">Nebius says model selection should be treated as a measurement problem</a><span class="item-date">Tue, 15 Dec 2026 21:26:23 +0000</span></li><li><a href="https://thenewstack.io/github-noodles-coding-agents/">GitHub cooks up Noodles, a shared workspace for developers and their coding agents</a><span class="item-date">Tue, 15 Dec 2026 19:30:23 +0000</span></li><li><a href="https://thenewstack.io/groundcover-ai-agents-observability/">Groundcover wants to make debugging production issues a multiplayer experience</a><span class="item-date">Tue, 15 Dec 2026 18:45:41 +0000</span></li><li><a href="https://thenewstack.io/factory-workstreams-coding-agents/">Factory’s mobile app has no human owner — a fleet of AI agents runs it instead</a><span class="item-date">Tue, 15 Dec 2026 18:00:00 +0000</span></li><li><a href="https://thenewstack.io/why-open-ai-matters/">Why open AI matters</a><span class="item-date">Tue, 15 Dec 2026 17:57:20 +0000</span></li><li><a href="https://thenewstack.io/elasticsearch-hybrid-vector-search/">The stitched-together AI search pilot is dead. Here’s what comes next.</a><span class="item-date">Tue, 15 Dec 2026 16:55:39 +0000</span></li><li><a href="https://thenewstack.io/checkmarx-ai-vulnerability-prioritization/">Why Checkmarx says the most severe vulnerability may not be the first to fix</a><span class="item-date">Tue, 15 Dec 2026 16:38:07 +0000</span></li><li><a href="https://thenewstack.io/nvidia-nemotron-decision-model/">Nvidia’s new Nemotron decision model gives AI agents two modes to choose from</a><span class="item-date">Tue, 15 Dec 2026 16:20:57 +0000</span></li><li><a href="https://thenewstack.io/multicloud-ai-ops-agents/">Ops agents have arrived. The operating model hasn’t.</a><span class="item-date">Tue, 15 Dec 2026 16:20:18 +0000</span></li><li><a href="https://thenewstack.io/cognition-devin-outcomes-budgets/">“The age of outcome engineering”: Cognition gives Devin Bots KPIs and budgets</a><span class="item-date">Tue, 15 Dec 2026 16:13:54 +0000</span></li><li><a href="https://thenewstack.io/agent-log-template-mining/">How much are you paying your agents to relearn your logs?</a><span class="item-date">Tue, 15 Dec 2026 15:30:00 +0000</span></li><li><a href="https://thenewstack.io/agentic-development-incident-math/">Fewer bugs per change, more incidents: the math of agentic development</a><span class="item-date">Tue, 15 Dec 2026 15:30:00 +0000</span></li><li><a href="https://thenewstack.io/tiket-postgres-scylladb-migration/">200X lower write delays: Why tiket.com replaced Postgres with ScyllaDB</a><span class="item-date">Tue, 15 Dec 2026 14:30:00 +0000</span></li></ul></div><div class="news-column"><h4>Wiz Blog</h4><ul><li><a href="https://www.wiz.io/blog/nemesiis-aftermath-agentless-post-exploitation">NemesIIS Aftermath: What Attackers Ran on 6,000 IIS Servers, Seen Without an Agent</a><span class="item-date">Tue, 15 Dec 2026 20:19:30 GMT</span></li><li><a href="https://www.wiz.io/blog/zeroday-cloud-2026-hacking-competition-results">ZeroDay.Cloud 2026 Results: $810,000 Awarded Across 12 Confirmed Zero-Days</a><span class="item-date">Mon, 14 Dec 2026 18:17:37 GMT</span></li></ul></div></div></div><div class="text-section"><h2 id="vuln-tracking" style="scroll-margin-top:4.5rem;">Scoped Vulnerability Tracking</h2><h2>Cloud Security</h2>
+<p>The most urgent formal vulnerability in this digest is Docker — CVE-2026-127505 (CVSS 9.1 CRITICAL) in Oracle Autonomous Database Serverless, a network-exploitable flaw allowing a high-privileged attacker to compromise the service with potential scope change to additional products; no CISA KEV-confirmed entries are present in the data provided. Other high-severity items include Kubeflow Model Registry namespace authorization bypass in Kubernetes (CVE-2026-71860, CVSS 8.4), SolarWinds Observability Kubernetes collector token disclosure (CVE-2026-127241, CVSS 7.7), Pangolin OIDC credential disclosure via Docker (CVE-2026-152625, CVSS 7.4), and a hard-coded JWT key in a FastAPI template (CVE-2026-150812, CVSS 7.3).</p>
+<h3>Formal Vulnerabilities</h3>
+<div class="vuln-card sev-medium"><div class="vuln-card-head"><span class="vuln-system">Microsoft Azure</span><span class="badge badge-cve">CVE-2020-1327</span><span class="badge badge-cvss sev-medium">CVSS 6.1 · MEDIUM</span></div><div class="vuln-card-body">
+<p><strong>Summary:</strong> A spoofing / HTML injection vulnerability in Microsoft Azure DevOps Server where improper handling of web requests allows injection. The raw data does not specify authentication requirements or exact trigger beyond web requests.</p>
+<p><strong>Affected Features / Interoperability:</strong> Azure DevOps Server web request handling. The raw data does not specify downstream functionality or integrations that could break.</p>
+<p><strong>Source:</strong> <a href="https://portal.msrc.microsoft.com/en-US/security-guidance/advisory/CVE-2020-1327">https://portal.msrc.microsoft.com/en-US/security-guidance/advisory/CVE-2020-1327</a></p>
+<p><strong>Actions:</strong></p>
+<ul>
+<li>Fix: Apply the official Microsoft patch referenced in the advisory; specific patched version not stated in raw data.</li>
+<li>Workaround: Restrict access to affected Azure DevOps Server instances and apply web filtering for injected content until patched.</li>
+<li>Tradeoff: Restricting access or filtering may degrade legitimate DevOps web workflows.</li>
+</ul>
+</div></div>
+<div class="vuln-card sev-low"><div class="vuln-card-head"><span class="vuln-system">Microsoft Azure</span><span class="badge badge-cve">CVE-2026-112337</span><span class="badge badge-cvss sev-low">CVSS 3.7 · LOW</span></div><div class="vuln-card-body">
+<p><strong>Summary:</strong> Wazuh 3.7.0 before 4.14.9 has a server-side request forgery flaw in the Azure wodle `get_graph_events()` function, which follows `@odata.nextLink` without host or HTTPS validation. An attacker who influences the nextLink value can redirect manager requests to attacker-controlled endpoints, capturing the reused Microsoft Graph bearer token and reaching internal services.</p>
+<p><strong>Affected Features / Interoperability:</strong> Wazuh Azure wodle, Microsoft Graph event retrieval, and manager-to-Graph authentication token reuse. Downstream internal services reachable via SSRF could be affected; raw data does not list specific integrations beyond Microsoft Graph.</p>
+<p><strong>Source:</strong> <a href="https://github.com/wazuh/wazuh/releases/tag/v4.14.9,">https://github.com/wazuh/wazuh/releases/tag/v4.14.9,</a> <a href="https://github.com/wazuh/wazuh/security/advisories/GHSA-qxg8-jrjm-w96h,">https://github.com/wazuh/wazuh/security/advisories/GHSA-qxg8-jrjm-w96h,</a> <a href="https://www.vulncheck.com/advisories/wazuh-3.7.0-before-4.14.9-ssrf-via-azure-graph-nextlink-pagination">https://www.vulncheck.com/advisories/wazuh-3.7.0-before-4.14.9-ssrf-via-azure-graph-nextlink-pagination</a></p>
+<p><strong>Actions:</strong></p>
+<ul>
+<li>Fix: Upgrade Wazuh to 4.14.9 or later.</li>
+<li>Workaround: Restrict outbound manager requests and block untrusted nextLink hosts until upgraded.</li>
+<li>Tradeoff: Blocking hosts may break legitimate Azure Graph pagination if allowlisting is incomplete.</li>
+</ul>
+</div></div>
+<div class="vuln-card sev-high"><div class="vuln-card-head"><span class="vuln-system">Kubernetes</span><span class="badge badge-cve">CVE-2026-71860</span><span class="badge badge-cvss sev-high">CVSS 8.4 · HIGH</span></div><div class="vuln-card-body">
+<p><strong>Summary:</strong> Kubeflow Model Registry before 0.3.11 authorizes the `namespace` query parameter on six model-transfer-job routes while handlers operate on `jobNamespace` or a request-body namespace, and internal auth mode executes Kubernetes operations with the BFF ServiceAccount rather than caller credentials. In deployments granting that ServiceAccount transfer-job permissions, a caller authorized in one namespace can read Jobs and pod events in another.</p>
+<p><strong>Affected Features / Interoperability:</strong> Kubeflow Model Registry model-transfer jobs, namespace authorization, BFF ServiceAccount Kubernetes operations, Jobs and pod events. Cross-namespace isolation for ML model transfer workflows is impacted.</p>
+<p><strong>Source:</strong> <a href="https://github.com/kubeflow/hub/commit/4bbb86556300f8708eabe13abdd08e7124aececf,">https://github.com/kubeflow/hub/commit/4bbb86556300f8708eabe13abdd08e7124aececf,</a> <a href="https://github.com/kubeflow/hub/pull/2941,">https://github.com/kubeflow/hub/pull/2941,</a> <a href="https://github.com/kubeflow/hub/security/advisories/GHSA-f85g-49hf-cp5c">https://github.com/kubeflow/hub/security/advisories/GHSA-f85g-49hf-cp5c</a></p>
+<p><strong>Actions:</strong></p>
+<ul>
+<li>Fix: Upgrade Kubeflow Model Registry to 0.3.11 or later.</li>
+<li>Workaround: Reduce BFF ServiceAccount transfer-job permissions and restrict model-transfer-job routes to trusted callers.</li>
+<li>Tradeoff: Reduced ServiceAccount permissions may break legitimate cross-namespace transfer jobs.</li>
+</ul>
+</div></div>
+<div class="vuln-card sev-high"><div class="vuln-card-head"><span class="vuln-system">Kubernetes</span><span class="badge badge-cve">CVE-2026-127241</span><span class="badge badge-cvss sev-high">CVSS 7.7 · HIGH</span></div><div class="vuln-card-body">
+<p><strong>Summary:</strong> SolarWinds Observability Kubernetes collector has an information disclosure vulnerability where a specific pod configuration can receive the collector&#x27;s API token. The raw data does not specify authentication requirements beyond pod configuration.</p>
+<p><strong>Affected Features / Interoperability:</strong> SolarWinds Observability Kubernetes collector pod configuration and API token handling. Raw data does not specify downstream integrations that could break.</p>
+<p><strong>Source:</strong> <a href="https://documentation.solarwinds.com/en/success_center/observability/content/release_notes/k8s-release-notes.htm,">https://documentation.solarwinds.com/en/success_center/observability/content/release_notes/k8s-release-notes.htm,</a> <a href="https://www.solarwinds.com/trust-center/security-advisories/CVE-2026-127241">https://www.solarwinds.com/trust-center/security-advisories/CVE-2026-127241</a></p>
+<p><strong>Actions:</strong></p>
+<ul>
+<li>Fix: Apply the patched collector release referenced in SolarWinds release notes; specific version not stated in raw data.</li>
+<li>Workaround: Audit pod configurations that could receive the collector token and restrict pod creation / configuration privileges.</li>
+<li>Tradeoff: Restricting pod configuration may limit legitimate collector deployments.</li>
+</ul>
+</div></div>
+<div class="vuln-card sev-medium"><div class="vuln-card-head"><span class="vuln-system">Kubernetes</span><span class="badge badge-cve">CVE-2026-152663</span><span class="badge badge-cvss sev-medium">CVSS 6.8 · MEDIUM</span></div><div class="vuln-card-body">
+<p><strong>Summary:</strong> org.jgroups.kubernetes:jgroups-kubernetes KUBE_PING falls back to an insecure trust manager when the configured Kubernetes CA certificate is missing, empty, or unreadable. A cluster-adjacent or on-path attacker could intercept Kubernetes API communication.</p>
+<p><strong>Affected Features / Interoperability:</strong> JGroups KUBE_PING discovery and Kubernetes API TLS communication. Cluster formation / discovery relying on KUBE_PING could be impacted.</p>
+<p><strong>Source:</strong> <a href="https://access.redhat.com/security/cve/CVE-2026-152663,">https://access.redhat.com/security/cve/CVE-2026-152663,</a> <a href="https://bugzilla.redhat.com/show_bug.cgi?id=2599546,">https://bugzilla.redhat.com/show_bug.cgi?id=2599546,</a> <a href="https://github.com/jgroups-extras/jgroups-kubernetes/tree/3.0.0.Final">https://github.com/jgroups-extras/jgroups-kubernetes/tree/3.0.0.Final</a></p>
+<p><strong>Actions:</strong></p>
+<ul>
+<li>Fix: Upgrade jgroups-kubernetes to a patched release; specific fixed version not stated in raw data beyond the 3.0.0.Final tree reference.</li>
+<li>Workaround: Ensure the Kubernetes CA certificate is present, non-empty, and readable, and fail closed if validation cannot be performed.</li>
+<li>Tradeoff: Failing closed may prevent cluster discovery/startup when CA configuration is broken.</li>
+</ul>
+</div></div>
+<div class="vuln-card sev-medium"><div class="vuln-card-head"><span class="vuln-system">Kubernetes</span><span class="badge badge-cve">CVE-2026-140286</span><span class="badge badge-cvss sev-medium">CVSS 6.5 · MEDIUM</span></div><div class="vuln-card-body">
+<p><strong>Summary:</strong> An attacker who can reach an exposed Beats listener on port 5044, such as one behind public Kubernetes ingress examples, can connect without a client certificate because client authentication was optional. The attacker can submit arbitrary Beats-compatible events into the Logstash pipeline or send malformed/high-volume traffic.</p>
+<p><strong>Affected Features / Interoperability:</strong> Beats listener on port 5044, TLS client authentication, Logstash pipeline ingestion. Log ingestion integrity and availability are impacted.</p>
+<p><strong>Source:</strong> <a href="https://www.cisa.gov/news-events/ics-advisories/icsa-26-349-01">https://www.cisa.gov/news-events/ics-advisories/icsa-26-349-01</a></p>
+<p><strong>Actions:</strong></p>
+<ul>
+<li>Fix: Enforce required client-certificate authentication per vendor guidance; specific patched version not stated in raw data.</li>
+<li>Workaround: Do not expose port 5044 publicly, require mTLS at ingress, and rate-limit / validate incoming Beats events.</li>
+<li>Tradeoff: Requiring client certificates may break Beats clients without proper certificates.</li>
+</ul>
+</div></div>
+<div class="vuln-card sev-medium"><div class="vuln-card-head"><span class="vuln-system">Kubernetes</span><span class="badge badge-cve">CVE-2026-150026</span><span class="badge badge-cvss sev-medium">CVSS 6.5 · MEDIUM</span></div><div class="vuln-card-body">
+<p><strong>Summary:</strong> Teleport 9.0.0 and later, including 19.0.2 and 18.11.14, reads WebSocket messages without a size limit when a user joins a Kubernetes session. An authenticated user who can join a Kubernetes session can send oversized messages and exhaust memory of the Teleport process serving Kubernetes access.</p>
+<p><strong>Affected Features / Interoperability:</strong> Teleport Kubernetes session proxy, WebSocket stream handling in `lib/kube/proxy/streamproto/proto.go`. Kubernetes access availability via Teleport is impacted.</p>
+<p><strong>Source:</strong> <a href="https://github.com/gravitational/teleport/blob/cfe10fd5b3c002dc7349341dc9a703e606235d75/lib/kube/proxy/streamproto/proto.go#L169-L180">https://github.com/gravitational/teleport/blob/cfe10fd5b3c002dc7349341dc9a703e606235d75/lib/kube/proxy/streamproto/proto.go#L169-L180</a></p>
+<p><strong>Actions:</strong></p>
+<ul>
+<li>Fix: Upgrade to a patched Teleport release with a WebSocket read limit; specific fixed version not stated in raw data.</li>
+<li>Workaround: Restrict Kubernetes session join privileges and monitor Teleport process memory for oversized messages.</li>
+<li>Tradeoff: Restricting session access may limit legitimate Kubernetes access workflows.</li>
+</ul>
+</div></div>
+<div class="vuln-card sev-medium"><div class="vuln-card-head"><span class="vuln-system">Kubernetes</span><span class="badge badge-cve">CVE-2026-153086</span><span class="badge badge-cvss sev-medium">CVSS 4.9 · MEDIUM</span></div><div class="vuln-card-body">
+<p><strong>Summary:</strong> Cyberwatch Vulnerability Manager and Compliance Manager 15.8.0 before 16.3.0 insufficiently protects stored credentials in the edit form. A remote authenticated user who can edit a Kubeconfig credential, such as a System Administrator restricted to the credential&#x27;s project, can read the decrypted kubeconfig file containing Kubernetes cluster credentials.</p>
+<p><strong>Affected Features / Interoperability:</strong> Cyberwatch stored Kubeconfig credentials, credential edit page, Kubernetes cluster credentials. Downstream cluster access using those kubeconfigs is at risk.</p>
+<p><strong>Source:</strong> <a href="https://security.cyberwatch.com/advisories/CBW-SA-2026-0020/">https://security.cyberwatch.com/advisories/CBW-SA-2026-0020/</a></p>
+<p><strong>Actions:</strong></p>
+<ul>
+<li>Fix: Upgrade Cyberwatch Vulnerability Manager and Compliance Manager to 16.3.0 or later.</li>
+<li>Workaround: Restrict who can edit Kubeconfig credentials and audit access to stored kubeconfig files.</li>
+<li>Tradeoff: Restricting edits may slow legitimate credential management.</li>
+</ul>
+</div></div>
+<div class="vuln-card sev-critical"><div class="vuln-card-head"><span class="vuln-system">Docker</span><span class="badge badge-cve">CVE-2026-127505</span><span class="badge badge-cvss sev-critical">CVSS 9.1 · CRITICAL</span></div><div class="vuln-card-body">
+<p><strong>Summary:</strong> Oracle Autonomous Database Serverless 26.9.4.1-26ai and 26.9.4.2, ADBS Docker Image component, has an easily exploitable vulnerability allowing a high-privileged attacker with network access via Oracle Net to compromise the service. Attacks may significantly impact additional products due to scope change, potentially resulting in takeover.</p>
+<p><strong>Affected Features / Interoperability:</strong> Oracle Autonomous Database Serverless Docker Image, Oracle Net access. Raw data states additional products may be impacted but does not list specific downstream integrations.</p>
+<p><strong>Source:</strong> <a href="https://www.oracle.com/security-alerts/cspudec2026.html">https://www.oracle.com/security-alerts/cspudec2026.html</a></p>
+<p><strong>Actions:</strong></p>
+<ul>
+<li>Fix: Apply the Oracle patched release referenced in the December 2026 CPU advisory; specific fixed version not stated in raw data.</li>
+<li>Workaround: Restrict Oracle Net network access to trusted high-privileged administrators only.</li>
+<li>Tradeoff: Restricting Oracle Net access may break legitimate administrative and client connectivity.</li>
+</ul>
+</div></div>
+<div class="vuln-card sev-high"><div class="vuln-card-head"><span class="vuln-system">Docker</span><span class="badge badge-cve">CVE-2026-152625</span><span class="badge badge-cvss sev-high">CVSS 7.4 · HIGH</span></div><div class="vuln-card-body">
+<p><strong>Summary:</strong> Pangolin 1.5.0 before 1.27.0 has missing authentication in its internal API server allowing retrieval of plaintext OIDC client credentials via `GET /api/v1/idp/:idpId`. Attackers in a sibling Docker container or with SSRF access can query identity provider IDs on port 3001 to obtain decrypted clientId and clientSecret values.</p>
+<p><strong>Affected Features / Interoperability:</strong> Pangolin internal API server, OIDC identity provider configuration, Docker container networking. OIDC integrations relying on those secrets are impacted.</p>
+<p><strong>Source:</strong> <a href="https://github.com/fosrl/pangolin/blob/1.26.0/server/routers/idp/getIdp.ts#L82-L91,">https://github.com/fosrl/pangolin/blob/1.26.0/server/routers/idp/getIdp.ts#L82-L91,</a> <a href="https://github.com/fosrl/pangolin/blob/1.26.0/server/routers/internal.ts#L45-L47,">https://github.com/fosrl/pangolin/blob/1.26.0/server/routers/internal.ts#L45-L47,</a> <a href="https://github.com/fosrl/pangolin/commit/a00bfa942d2d5657f5782bde77422b05a1b752f1">https://github.com/fosrl/pangolin/commit/a00bfa942d2d5657f5782bde77422b05a1b752f1</a></p>
+<p><strong>Actions:</strong></p>
+<ul>
+<li>Fix: Upgrade Pangolin to 1.27.0 or later.</li>
+<li>Workaround: Isolate the internal API on port 3001 from sibling containers and SSRF-reachable services; do not expose it externally.</li>
+<li>Tradeoff: Network isolation may break legitimate internal service-to-service calls if not allowlisted correctly.</li>
+</ul>
+</div></div>
+<div class="vuln-card sev-high"><div class="vuln-card-head"><span class="vuln-system">Docker</span><span class="badge badge-cve">CVE-2026-150812</span><span class="badge badge-cvss sev-high">CVSS 7.3 · HIGH</span></div><div class="vuln-card-body">
+<p><strong>Summary:</strong> wassim249 fastapi-langgraph-agent-production-ready-template up to commit 8acf495ad9c64a7cc8af95e06c0494e486ab91d2 uses a hard-coded cryptographic key for JWT authentication in `docker-compose.yml`. The attack may be performed remotely and exploit code has been made public.</p>
+<p><strong>Affected Features / Interoperability:</strong> JWT authentication in the FastAPI/LangGraph template Docker Compose deployment. Authentication integrity for applications built from this template is impacted.</p>
+<p><strong>Source:</strong> <a href="https://github.com/wassim249/fastapi-langgraph-agent-production-ready-template/,">https://github.com/wassim249/fastapi-langgraph-agent-production-ready-template/,</a> <a href="https://github.com/wassim249/fastapi-langgraph-agent-production-ready-template/commit/3aa4112934311379d7c59d3fae610f18d38a942c,">https://github.com/wassim249/fastapi-langgraph-agent-production-ready-template/commit/3aa4112934311379d7c59d3fae610f18d38a942c,</a> <a href="https://github.com/wassim249/fastapi-langgraph-agent-production-ready-template/issues/94">https://github.com/wassim249/fastapi-langgraph-agent-production-ready-template/issues/94</a></p>
+<p><strong>Actions:</strong></p>
+<ul>
+<li>Fix: Replace the hard-coded key with a unique secret per deployment and apply the upstream commit referenced; rolling release, no fixed version stated.</li>
+<li>Workaround: Rotate JWT signing keys, inject secrets via environment/secret manager, and invalidate existing tokens.</li>
+<li>Tradeoff: Rotating JWT keys will invalidate existing sessions/tokens.</li>
+</ul>
+</div></div>
+<div class="vuln-card sev-medium"><div class="vuln-card-head"><span class="vuln-system">Docker</span><span class="badge badge-cve">CVE-2026-140308</span><span class="badge badge-cvss sev-medium">CVSS 5.3 · MEDIUM</span></div><div class="vuln-card-body">
+<p><strong>Summary:</strong> During a build, a local user, process, or CI job with visibility into the build workspace or process table can read GITHUB_TOKEN and MaxMind credentials from Docker build command-line arguments via `/proc/&lt;pid&gt;/cmdline` or plaintext `environment.chroot` files in the ISO build workspace. Anyone who pulled a published Arkime image from GHCR could also recover MaxMind credentials from image layer history via `docker history`.</p>
+<p><strong>Affected Features / Interoperability:</strong> Docker/ISO builds, Arkime Dockerfile variant, GHCR-published images, build workspace secret handling. Downstream GitHub and MaxMind services using leaked credentials are at risk.</p>
+<p><strong>Source:</strong> <a href="https://www.cisa.gov/news-events/ics-advisories/icsa-26-349-01">https://www.cisa.gov/news-events/ics-advisories/icsa-26-349-01</a></p>
+<p><strong>Actions:</strong></p>
+<ul>
+<li>Fix: Remove secrets from build arguments and image layers, rebuild and republish clean images; specific patched version not stated in raw data.</li>
+<li>Workaround: Rotate exposed GITHUB_TOKEN and MaxMind credentials, restrict build workspace/process visibility, and scrub image history.</li>
+<li>Tradeoff: Rotating tokens and rebuilding images may break CI jobs and downstream consumers until updated.</li>
+</ul>
+</div></div>
+<div class="vuln-card sev-medium"><div class="vuln-card-head"><span class="vuln-system">Docker</span><span class="badge badge-cve">CVE-2026-151886</span><span class="badge badge-cvss sev-medium">CVSS 5.3 · MEDIUM</span></div><div class="vuln-card-body">
+<p><strong>Summary:</strong> BaaRai ARTEX before 0.7.2 has SSRF in the Docker sandbox egress proxy, which never receives `ARTEX_NEVER_CIDRS`, letting wide task scopes open default-denied addresses. Attackers can use prompt injection under scopes like `0.0.0.0/0` to reach cloud metadata credentials, loopback, the host gateway, or other tasks&#x27; unauthenticated proxies.</p>
+<p><strong>Affected Features / Interoperability:</strong> ARTEX Docker sandbox egress proxy, task network scopes, cloud metadata endpoints. Other tasks and host services reachable via the proxy are impacted.</p>
+<p><strong>Source:</strong> <a href="https://github.com/BaaRai/ARTEX/security/advisories/GHSA-hqrc-f9r3-vvh9,">https://github.com/BaaRai/ARTEX/security/advisories/GHSA-hqrc-f9r3-vvh9,</a> <a href="https://www.vulncheck.com/advisories/baarai-artex-before-0.7.2-docker-sandbox-egress-proxy-missing-never-list-ssrf">https://www.vulncheck.com/advisories/baarai-artex-before-0.7.2-docker-sandbox-egress-proxy-missing-never-list-ssrf</a></p>
+<p><strong>Actions:</strong></p>
+<ul>
+<li>Fix: Upgrade BaaRai ARTEX to 0.7.2 or later and configure `ARTEX_NEVER_CIDRS`.</li>
+<li>Workaround: Avoid wide task scopes such as `0.0.0.0/0`, block metadata/loopback/host-gateway destinations at the proxy/firewall.</li>
+<li>Tradeoff: Narrowing egress scopes may break tasks requiring broad external access.</li>
+</ul>
+</div></div>
+<div class="vuln-card sev-unscored"><div class="vuln-card-head"><span class="vuln-system">Docker</span><span class="badge badge-cve">CVE-2026-55756</span><span class="badge badge-cvss sev-unscored">UNSCORED</span></div><div class="vuln-card-body">
+<p><strong>Summary:</strong> Aerospike Database Server 3.1.3 until 5.7.0.32, 7.1.0.25, 7.2.0.19, 8.0.0.17, and 8.1.2.2 calls `luaL_openlibs()` without a sandbox in `create_state()` and `validate()`, leaving os, io, debug, code-loading, and package.loadlib available to uploaded Lua UDFs. An attacker can upload a script via the `udf-put` info-protocol command and execute OS commands during validation or when invoked on a record.</p>
+<p><strong>Affected Features / Interoperability:</strong> Aerospike Lua user-defined functions, `mod-lua` module, UDF upload/validation/execution. Database server OS command execution risk impacts the host and connected clients.</p>
+<p><strong>Source:</strong> <a href="https://aerospike.com/docs/database/release/security-bulletins/#as-2026-005,">https://aerospike.com/docs/database/release/security-bulletins/#as-2026-005,</a> <a href="https://github.com/aerospike/aerospike-server/commit/0dbbf31981d9ef8f3f0b2c4a5a3008e30e3b9afb,">https://github.com/aerospike/aerospike-server/commit/0dbbf31981d9ef8f3f0b2c4a5a3008e30e3b9afb,</a> <a href="https://github.com/aerospike/aerospike-server/commit/5357e79e1bc1b071e70f7f5f81122a0e330ca879">https://github.com/aerospike/aerospike-server/commit/5357e79e1bc1b071e70f7f5f81122a0e330ca879</a></p>
+<p><strong>Actions:</strong></p>
+<ul>
+<li>Fix: Upgrade Aerospike Database Server beyond the affected ranges listed, to 5.7.0.32 / 7.1.0.25 / 7.2.0.19 / 8.0.0.17 / 8.1.2.2 or later per branch.</li>
+<li>Workaround: Restrict `udf-put` access to trusted administrators only and audit uploaded Lua UDFs.</li>
+<li>Tradeoff: Restricting UDF upload may break legitimate UDF deployment workflows.</li>
+</ul>
+</div></div>
+<h3>News &amp; Community Mentions</h3>
+<p>Unverified chatter, separate from Formal Vulnerabilities above:</p>
+<p><strong>AWS</strong></p>
+<ul>
+<li>Etherscan says attackers exploited ASP.NET and IIS flaws to breach some servers — The Hacker News — <a href="https://thehackernews.com/2026/12/etherscan-says-attackers-exploited.html">https://thehackernews.com/2026/12/etherscan-says-attackers-exploited.html</a></li>
+<li>Mitel issues revised MiCollab hardening script for actively exploited flaws ahead of patches — The Hacker News — <a href="https://thehackernews.com/2026/12/mitel-issues-revised-micollab-hardening.html">https://thehackernews.com/2026/12/mitel-issues-revised-micollab-hardening.html</a></li>
+<li>Vulnerability exploited in Chrome among 347 fixed by Apple — SecurityWeek — <a href="https://www.securityweek.com/vulnerability-exploited-in-chrome-among-347-fixed-by-apple/">https://www.securityweek.com/vulnerability-exploited-in-chrome-among-347-fixed-by-apple/</a></li>
+<li>AWS re:Invent coverage described as one of the best despite pundit criticism — The Register — <a href="https://www.theregister.com/paas-and-iaas/2026/12/15/the-pundits-are-wrong-this-years-aws-reinvent-was-one-of-the-best/5316559">https://www.theregister.com/paas-and-iaas/2026/12/15/the-pundits-are-wrong-this-years-aws-reinvent-was-one-of-the-best/5316559</a></li>
+<li>Act Security uncovers PickBucket flaw in 30+ S3-compatible storage products — Help Net Security via news.google.com — <a href="https://news.google.com/rss/articles/CBMifEFVX3lxTE9PazVJdnZsQldtMEJkcThaREVabkJLVGRwUjZhbkE1NEtDNGxKTkhWVi1rT3dUWnI3SG85THE1VjRqR3hkczhCaTE5Vl8zMVZpM2kzeFB5QmlrcG1ERkxSNFhWX3p2OUdlTTBGSXIwRElvRTFYY1llSV9yYi0?oc=5">https://news.google.com/rss/articles/CBMifEFVX3lxTE9PazVJdnZsQldtMEJkcThaREVabkJLVGRwUjZhbkE1NEtDNGxKTkhWVi1rT3dUWnI3SG85THE1VjRqR3hkczhCaTE5Vl8zMVZpM2kzeFB5QmlrcG1ERkxSNFhWX3p2OUdlTTBGSXIwRElvRTFYY1llSV9yYi0?oc=5</a></li>
+</ul>
+<p><strong>Terraform</strong></p>
+<ul>
+<li>HCP Terraform incident highlights risks of trusting external CI/CD platforms to issue credentials — BleepingComputer — <a href="https://www.bleepingcomputer.com/news/security/cloud-security-credentials-can-be-rotated-but-trust-cant/">https://www.bleepingcomputer.com/news/security/cloud-security-credentials-can-be-rotated-but-trust-cant/</a></li>
+</ul>
+<p><strong>Microsoft Azure</strong></p>
+<ul>
+<li>Exploitation of NemesIIS targets IIS servers running ASP.NET — Huntress via news.google.com — <a href="https://news.google.com/rss/articles/CBMib0FVX3lxTFB5OHNYeDhJN0U2c1JLZVlNYnNGN2lrXzZ3V0ZIRUFOTV9vMG5TZ3ZrUFFsOWVUektnazgteE9YUGlDMDcyaGZTUUVxaVJlOHZmZHFZNnZGc1NOcDhlY3hKd01vYjlobGdKSURoV0JQMkJ1a2d6azNoQTlZWhhTG...">https://news.google.com/rss/articles/CBMib0FVX3lxTFB5OHNYeDhJN0U2c1JLZVlNYnNGN2lrXzZ3V0ZIRUFOTV9vMG5TZ3ZrUFFsOWVUektnazgteE9YUGlDMDcyaGZTUUVxaVJlOHZmZHFZNnZGc1NOcDhlY3hKd01vYjlobGdKSURoV0JQMkJ1a2d6azNoQTlZWhhTG...</a> [truncated in source feed]</li>
+<li>Azure fails and Ivanti patches in weekly service management roundup — UC Today via news.google.com — <a href="https://news.google.com/rss/articles/CBMihAFBVV95cUxORTlmTEpYREFtdm5vNEIwU1RRaDgydHFxRzlMYy04OVE1U2Z1UDlMWmpwdEJrRDc0QzU3bG9LQ0hYc3RxbWViTjRjY1JWT0lyY0x2QWl3TURnQ0htOGVtTGw?oc=5">https://news.google.com/rss/articles/CBMihAFBVV95cUxORTlmTEpYREFtdm5vNEIwU1RRaDgydHFxRzlMYy04OVE1U2Z1UDlMWmpwdEJrRDc0QzU3bG9LQ0hYc3RxbWViTjRjY1JWT0lyY0x2QWl3TURnQ0htOGVtTGw?oc=5</a></li>
+<li>Detecting NemesIIS flaw: SentinelOne protections against unauthenticated requests running code on IIS — SentinelOne via news.google.com — <a href="https://news.google.com/rss/articles/CBMi2wFBVV95cUxNVG9BblJDUDBiTHlfVFBidVVXeG1nWnFyUzlmOVlhamFySkRHMGppRndGWXBFdTB1ZTNpcUZYMjJkTHA2eHlNeVUtWVdZVlVXdkRhdXlhbkYxYnJSY2JuVWY4OUNpRkhhTGhhY3hKd01vYjlobGdKSURuMUg4dHdrUk9YUGlDMDcyaGZTUUVxaVJySTBmU0JHQ1F6eUF3SVJUWF9ROUNpRkhhTGhhY3hKd01vYjlobGdKSURoV0JQMkJ1a2d6azNoQTlZWhhTG...">https://news.google.com/rss/articles/CBMi2wFBVV95cUxNVG9BblJDUDBiTHlfVFBidVVXeG1nWnFyUzlmOVlhamFySkRHMGppRndGWXBFdTB1ZTNpcUZYMjJkTHA2eHlNeVUtWVdZVlVXdkRhdXlhbkYxYnJSY2JuVWY4OUNpRkhhTGhhY3hKd01vYjlobGdKSURuMUg4dHdrUk9YUGlDMDcyaGZTUUVxaVJySTBmU0JHQ1F6eUF3SVJUWF9ROUNpRkhhTGhhY3hKd01vYjlobGdKSURoV0JQMkJ1a2d6azNoQTlZWhhTG...</a> [truncated in source feed]</li>
+<li>Microsoft Azure named EU gatekeeper and Q1 earnings beat estimates in weekly recap — TradingView via news.google.com — <a href="https://news.google.com/rss/articles/CBMi2wFBVV95cUxPREtPemNfdnN3Nlpoa3cyb1IzZFZYZlpxRlRLOXNzdkpVR2lzNVU3WFoteFYtT2dLS1I3NzNtRzJRTm1WVGhpek1rLUZ0bnJRSzNYY0tl...">https://news.google.com/rss/articles/CBMi2wFBVV95cUxPREtPemNfdnN3Nlpoa3cyb1IzZFZYZlpxRlRLOXNzdkpVR2lzNVU3WFoteFYtT2dLS1I3NzNtRzJRTm1WVGhpek1rLUZ0bnJRSzNYY0tl...</a> [truncated in source feed]</li>
+<li>Microsoft probes fresh Azure outage impacting MS 365 services after glitch — CXOToday.com via news.google.com — <a href="https://news.google.com/rss/articles/CBMipAFBVV95cUxPZldrT0ZuMDM0T25YODhJVnFoNUFFNmo1SmNFajFKc0otN3FzZTBQM1FYdDV1UUsxVUg2R0s3M3dBcWFRNnNzTVl4YTRKZHlud3E3WXJGLXJUdmtFNUZOMU5mM1FVOXdTRHFjMUNGNkp2aWJleE5Kc3k1blotVVNSSEVpWVlKQnJHQ1F6eUF3SVJUWF9ROUNpRkhhTGhhY3hKd01vYjlobGdKSURoV0JQMkJ1a2d6azNoQTlZWhhTG...">https://news.google.com/rss/articles/CBMipAFBVV95cUxPZldrT0ZuMDM0T25YODhJVnFoNUFFNmo1SmNFajFKc0otN3FzZTBQM1FYdDV1UUsxVUg2R0s3M3dBcWFRNnNzTVl4YTRKZHlud3E3WXJGLXJUdmtFNUZOMU5mM1FVOXdTRHFjMUNGNkp2aWJleE5Kc3k1blotVVNSSEVpWVlKQnJHQ1F6eUF3SVJUWF9ROUNpRkhhTGhhY3hKd01vYjlobGdKSURoV0JQMkJ1a2d6azNoQTlZWhhTG...</a> [truncated in source feed]</li>
+</ul>
+<p><strong>Kubernetes</strong></p>
+<ul>
+<li>Kubernetes 1.38 nears as 3 branches get security fixes — shattered.io via news.google.com — <a href="https://news.google.com/rss/articles/CBMiogFBVV95cUxPcFkzWVdBaDZlUEM0UWdXQ0t2a1AwRFJJVEg3MVVnMERBQ2IxUEpEN2FFZFFITFd5bEhPcTJqR05ZejVNOXhFcmpRQbVAwRzFLc2U2bjBsWFZaN3lPNl82MnpRUFY4YTdLZTluV3VCdFlmN1VaWExTekc1M2hxbjIxcnJ0cGxSTFE?oc=5">https://news.google.com/rss/articles/CBMiogFBVV95cUxPcFkzWVdBaDZlUEM0UWdXQ0t2a1AwRFJJVEg3MVVnMERBQ2IxUEpEN2FFZFFITFd5bEhPcTJqR05ZejVNOXhFcmpRQbVAwRzFLc2U2bjBsWFZaN3lPNl82MnpRUFY4YTdLZTluV3VCdFlmN1VaWExTekc1M2hxbjIxcnJ0cGxSTFE?oc=5</a></li>
+<li>Critical Vite vulnerability exploited before CVE publication — SecurityWeek via news.google.com — <a href="https://news.google.com/rss/articles/CBMimgFBVV95cUxNR3BOYnNUamVUZENDUl8tOXd0d1V4ejhhRTEtT2RDeHRFakpWODdwYkpudVlMVzlKaHJDd0Z1WEhKZHRDTVZBSTFlbEdMVjV...">https://news.google.com/rss/articles/CBMimgFBVV95cUxNR3BOYnNUamVUZENDUl8tOXd0d1V4ejhhRTEtT2RDeHRFakpWODdwYkpudVlMVzlKaHJDd0Z1WEhKZHRDTVZBSTFlbEdMVjV...</a> [truncated in source feed]</li>
+<li>Kubernetes 1.37 on EKS tutorial in 12 steps — shattered.io via news.google.com — <a href="https://news.google.com/rss/articles/CBMimwFBVV95cUxNN19ZUXE4S2tiVUFVUFlzZ19KQTExSVh1QTFVV0E3a2I1SC1HM21hR21Hd1FjY3REVEVIckdwVWZvSFBKVmRWRTVsUlg0VnNOeWlpNXR3dGY3UUJyNG9temdvYVYzLWFXSml6WVVBV2UydGxLN0FOOU0wVWxvLXpyc243S3JTbi15TDF5T0UtZi1NX1RnaG44RzFRRQ?oc=5">https://news.google.com/rss/articles/CBMimwFBVV95cUxNN19ZUXE4S2tiVUFVUFlzZ19KQTExSVh1QTFVV0E3a2I1SC1HM21hR21Hd1FjY3REVEVIckdwVWZvSFBKVmRWRTVsUlg0VnNOeWlpNXR3dGY3UUJyNG9temdvYVYzLWFXSml6WVVBV2UydGxLN0FOOU0wVWxvLXpyc243S3JTbi15TDF5T0UtZi1NX1RnaG44RzFRRQ?oc=5</a></li>
+<li>Google previews moving AI agent tasks from laptops to Kubernetes — eWeek via news.google.com — <a href="https://news.google.com/rss/articles/CBMiakFVX3lxTE83M1Q3WEJGeUd5dnY0emgxNmhQcUdScUQ4eVBPVS1OLUpaTzJzazZiVnlHRVl6LTFpMFlSM0tIbDFOaVkxOXpqUkJ5UGJOdFBRVEdORnZRWjRndUk4dWQxNmZ3RjByYmZKa0E?oc=5">https://news.google.com/rss/articles/CBMiakFVX3lxTE83M1Q3WEJGeUd5dnY0emgxNmhQcUdScUQ4eVBPVS1OLUpaTzJzazZiVnlHRVl6LTFpMFlSM0tIbDFOaVkxOXpqUkJ5UGJOdFBRVEdORnZRWjRndUk4dWQxNmZ3RjByYmZKa0E?oc=5</a></li>
+<li>HashiCorp Nomad vs Kubernetes comparison 2.1.1 vs 1.37.4 — shattered.io via news.google.com — <a href="https://news.google.com/rss/articles/CBMilgFBVV95cUxPSHVxdllJdmRHTXdMTXZSS2VDb2M0blRBTGFnVk90cHdoY3N2NDMwZEJZTWQ2SGJPbDI4cHllOXhSdkpyUjdXWUNHZzJKdXhkbGZMdEhmSlRRWUlJQjZVMGllcVU1OUNjYWo5dHhFcmpRQbVAwRzFLc2U2bjBsWFZaN3lPNl82MnpRUFY4YTdLZTluV3VCdFlmN1VaWExTekc1M2hxbjIxcnJ0cGxSTFE?oc=5">https://news.google.com/rss/articles/CBMilgFBVV95cUxPSHVxdllJdmRHTXdMTXZSS2VDb2M0blRBTGFnVk90cHdoY3N2NDMwZEJZTWQ2SGJPbDI4cHllOXhSdkpyUjdXWUNHZzJKdXhkbGZMdEhmSlRRWUlJQjZVMGllcVU1OUNjYWo5dHhFcmpRQbVAwRzFLc2U2bjBsWFZaN3lPNl82MnpRUFY4YTdLZTluV3VCdFlmN1VaWExTekc1M2hxbjIxcnJ0cGxSTFE?oc=5</a></li>
+</ul>
+<p><strong>Docker</strong></p>
+<ul>
+<li>Act Security finds unfixed vulnerability in MinIO storage server with 1.8 billion Docker pulls — Security Boulevard via news.google.com — <a href="https://news.google.com/rss/articles/CBMi0AFBVV95cUxPMmhfY2lOdk16Z19ZcVZUZ1hkUFBHRGV3NWZxRkNZVVJTMFBEa19SU3BrMGYxYWNBV09sYV9lTkZSSFh5bkhWZ21OVUg2Q1ZUUGZ6RW5SNUV2SW5zdVoyampGOXlOY1hmV0ZwTW5UR1VOR1V2OUVHeWVjaGNMUWs1UGNkekpwVEpEbnNjWVo5VmZESDhxMkRpd1VIRHZsRUN1LW9GS0tXNnRGNlB6aDhCX19JY1FubHJrVklNZnRmZVhk...">https://news.google.com/rss/articles/CBMi0AFBVV95cUxPMmhfY2lOdk16Z19ZcVZUZ1hkUFBHRGV3NWZxRkNZVVJTMFBEa19SU3BrMGYxYWNBV09sYV9lTkZSSFh5bkhWZ21OVUg2Q1ZUUGZ6RW5SNUV2SW5zdVoyampGOXlOY1hmV0ZwTW5UR1VOR1V2OUVHeWVjaGNMUWs1UGNkekpwVEpEbnNjWVo5VmZESDhxMkRpd1VIRHZsRUN1LW9GS0tXNnRGNlB6aDhCX19JY1FubHJrVklNZnRmZVhk...</a> [truncated in source feed]</li>
+<li>ONLYOFFICE Workspace flaw exploited to run commands without login — Rescana via news.google.com — <a href="https://news.google.com/rss/articles/CBMivgFBVV95cUxOR2xBR0l2eVpNOVNfN29kZ0NsWTB5QzR2RmREQlBpVHFoNDFOQlFYV3IxWVl6Q1B4enlCR0l2eVpNOVNfN29kZ0NsWTB5QzR2RmREQlBpVHFoNDFOQlFYV3IxWVl6Q1B4enlCR0l2eVpNOVNfN29kZ0NsWTB5QzR2RmREQlBpVHFoNDFOQlFYV3IxWVl6Q1B4enlCR0l2eVpNOVNfN29kZ0NsWTB5QzR2RmREQlBpVHFoNDFOQlFYV3IxWVl6Q1B4enlCR0l2eVpNOVNfN29kZ0NsWTB5QzR2RmREQlBpVHFoNDFOQlFYV3IxWVl6Q1B4enlCR0l2eVpNOVNfN29kZ0NsWTB5QzR2RmREQlBpVHFoNDFOQlFYV3IxWVl6Q1B4enlCR0l2eVpNOVNfN29kZ0NsWTB5QzR2RmREQlBpVHFoNDFOQlFYV3IxWVl6Q1B4enlCR0l2eVpNOVNfN29kZ0NsWTB5QzR2RmREQlBpVHFoNDFOQlFYV3IxWVl6Q1B4enlCR0l2eVpNOVNfN29kZ0NsWTB5QzR2RmREQlBpVHFoNDFOQlFYV3IxWVl6Q1B4enlCR0l2eVpNOVNfN29kZ0NsWTB5QzR2RmREQlBpVHFoNDFOQlFYV3IxWVl6Q1B4enlCR0l2eVpNOVNfN29kZ0NsWTB5QzR2RmREQlBpVHFoNDFOQlFYV3IxWVl6Q1B4enlCR0l2eVpNOVNfN29kZ0NsWTB5QzR2RmREQlBpVHFoNDFOQlFYV3IxWVl6Q1B4enlCR0l2eVpNOVNfN29kZ0NsWTB5QzR2RmREQlBpVHFoNDFOQlFYV3IxWVl6Q1B4enlCR0l2eVpNOVNfN29kZ0NsWTB5QzR2RmREQlBpVHFoNDFOQlFYV3IxWVl6Q1B4enlCR0l2eVpNOVNfN29kZ0NsWTB5QzR2RmREQlBpVHFoNDFOQlFYV3IxWVl6Q1B4enlCR0l2eVpNOVNfN29kZ0NsWTB5QzR2RmREQlBpVHFoNDFOQlFYV3IxWVl6Q1B4enlCR0l2eVpNOVNfN29kZ0NsWTB5QzR2RmREQlBpVHFoNDFOQlFYV3IxWVl6Q1B4enlCR0l2eVpNOVNfN29kZ0NsWTB5QzR2RmREQlBpVHFoNDFOQlFYV3IxWVl6Q1B4enlCR0l2eVpNOVNfN29kZ0NsWTB5QzR2RmREQlBpVHFoNDFOQlFYV3IxWVl6Q1B4enlCR0l2eVpNOVNfN29kZ0NsWTB5QzR2RmREQlBpVHFoNDFOQlFYV3IxWVl6Q1B4enlCR0l2eVpNOVNfN29kZ0NsWTB5QzR2RmREQlBpVHFoNDFOQlFYV3IxWVl6Q1B4enlCR0l2eVpNOVNfN29kZ0NsWTB5QzR2RmREQlBpVHFoNDFOQlFYV3IxWVl6Q1B4enlCR0l2eVpNOVNfN29kZ0NsWTB5QzR2RmREQlBpVHFoNDFOQlFYV3IxWVl6Q1B4enlCR0l2eVpNOVNfN29kZ0NsWTB5QzR2RmREQlBpVHFoNDFOQlFYV3IxWVl6Q1B4enlCR0l2eVpNOVNfN29kZ0NsWTB5QzR2RmREQlBpVHFoNDFOQlFYV3IxWVl6Q1B4enlCR0l2eVpNOVNfN29kZ0NsWTB5QzR2RmREQlBpVHFoNDFOQlFYV3IxWVl6Q1B4enlCR0l2eVpNOVNfN29kZ0NsWTB5QzR2RmREQlBpVHFoNDFOQlFYV3IxWVl6Q1B4enlCR0l2eVpNOVNfN29kZ0NsWTB5QzR2RmREQlBpVHFoNDFOQlFYV3IxWVl6Q1B4enlCR0l2eVpNOVNfN29kZ0NsWTB5QzR2RmREQlBpVHFoNDFOQlFYV3IxWVl6Q1B4enlCR0l2eVpNOVNfN29kZ0NsWTB5QzR2RmREQlBpVHFoNDFOQlFYV3IxWVl6Q1B4enlCR0l2eVpNOVNfN29kZ0NsWTB5QzR2RmREQlBpVHFoNDFOQlFYV3IxWVl6Q1B4enlCR0l2eVpNOVNfN29kZ0NsWTB5QzR2RmREQlBpVHFoNDFOQlFYV3IxWVl6Q1B4enlCR0l2eVpNOVNfN29kZ0NsWTB5QzR2RmREQlBpVHFoNDFOQlFYV3IxWVl6Q1B4enlCR0l2eVpNOVNfN29kZ0NsWTB5QzR2RmREQlBpVHFoNDFOQlFYV3IxWVl6Q1B4enlCR0l2eVpNOVNfN29kZ0NsWTB5QzR2RmREQlBpVHFoNDFOQlFYV3IxWVl6Q1B4enlCR0l2eVpNOVNfN29kZ0NsWTB5QzR2RmREQlBpVHFoNDFOQlFYV3IxWVl6Q1B4enlCR0l2eVpNOVNfN29kZ0NsWTB5QzR2RmREQlBpVHFoNDFOQlFYV">https://news.google.com/rss/articles/CBMivgFBVV95cUxOR2xBR0l2eVpNOVNfN29kZ0NsWTB5QzR2RmREQlBpVHFoNDFOQlFYV3IxWVl6Q1B4enlCR0l2eVpNOVNfN29kZ0NsWTB5QzR2RmREQlBpVHFoNDFOQlFYV3IxWVl6Q1B4enlCR0l2eVpNOVNfN29kZ0NsWTB5QzR2RmREQlBpVHFoNDFOQlFYV3IxWVl6Q1B4enlCR0l2eVpNOVNfN29kZ0NsWTB5QzR2RmREQlBpVHFoNDFOQlFYV3IxWVl6Q1B4enlCR0l2eVpNOVNfN29kZ0NsWTB5QzR2RmREQlBpVHFoNDFOQlFYV3IxWVl6Q1B4enlCR0l2eVpNOVNfN29kZ0NsWTB5QzR2RmREQlBpVHFoNDFOQlFYV3IxWVl6Q1B4enlCR0l2eVpNOVNfN29kZ0NsWTB5QzR2RmREQlBpVHFoNDFOQlFYV3IxWVl6Q1B4enlCR0l2eVpNOVNfN29kZ0NsWTB5QzR2RmREQlBpVHFoNDFOQlFYV3IxWVl6Q1B4enlCR0l2eVpNOVNfN29kZ0NsWTB5QzR2RmREQlBpVHFoNDFOQlFYV3IxWVl6Q1B4enlCR0l2eVpNOVNfN29kZ0NsWTB5QzR2RmREQlBpVHFoNDFOQlFYV3IxWVl6Q1B4enlCR0l2eVpNOVNfN29kZ0NsWTB5QzR2RmREQlBpVHFoNDFOQlFYV3IxWVl6Q1B4enlCR0l2eVpNOVNfN29kZ0NsWTB5QzR2RmREQlBpVHFoNDFOQlFYV3IxWVl6Q1B4enlCR0l2eVpNOVNfN29kZ0NsWTB5QzR2RmREQlBpVHFoNDFOQlFYV3IxWVl6Q1B4enlCR0l2eVpNOVNfN29kZ0NsWTB5QzR2RmREQlBpVHFoNDFOQlFYV3IxWVl6Q1B4enlCR0l2eVpNOVNfN29kZ0NsWTB5QzR2RmREQlBpVHFoNDFOQlFYV3IxWVl6Q1B4enlCR0l2eVpNOVNfN29kZ0NsWTB5QzR2RmREQlBpVHFoNDFOQlFYV3IxWVl6Q1B4enlCR0l2eVpNOVNfN29kZ0NsWTB5QzR2RmREQlBpVHFoNDFOQlFYV3IxWVl6Q1B4enlCR0l2eVpNOVNfN29kZ0NsWTB5QzR2RmREQlBpVHFoNDFOQlFYV3IxWVl6Q1B4enlCR0l2eVpNOVNfN29kZ0NsWTB5QzR2RmREQlBpVHFoNDFOQlFYV3IxWVl6Q1B4enlCR0l2eVpNOVNfN29kZ0NsWTB5QzR2RmREQlBpVHFoNDFOQlFYV3IxWVl6Q1B4enlCR0l2eVpNOVNfN29kZ0NsWTB5QzR2RmREQlBpVHFoNDFOQlFYV3IxWVl6Q1B4enlCR0l2eVpNOVNfN29kZ0NsWTB5QzR2RmREQlBpVHFoNDFOQlFYV3IxWVl6Q1B4enlCR0l2eVpNOVNfN29kZ0NsWTB5QzR2RmREQlBpVHFoNDFOQlFYV3IxWVl6Q1B4enlCR0l2eVpNOVNfN29kZ0NsWTB5QzR2RmREQlBpVHFoNDFOQlFYV3IxWVl6Q1B4enlCR0l2eVpNOVNfN29kZ0NsWTB5QzR2RmREQlBpVHFoNDFOQlFYV3IxWVl6Q1B4enlCR0l2eVpNOVNfN29kZ0NsWTB5QzR2RmREQlBpVHFoNDFOQlFYV3IxWVl6Q1B4enlCR0l2eVpNOVNfN29kZ0NsWTB5QzR2RmREQlBpVHFoNDFOQlFYV3IxWVl6Q1B4enlCR0l2eVpNOVNfN29kZ0NsWTB5QzR2RmREQlBpVHFoNDFOQlFYV3IxWVl6Q1B4enlCR0l2eVpNOVNfN29kZ0NsWTB5QzR2RmREQlBpVHFoNDFOQlFYV3IxWVl6Q1B4enlCR0l2eVpNOVNfN29kZ0NsWTB5QzR2RmREQlBpVHFoNDFOQlFYV3IxWVl6Q1B4enlCR0l2eVpNOVNfN29kZ0NsWTB5QzR2RmREQlBpVHFoNDFOQlFYV3IxWVl6Q1B4enlCR0l2eVpNOVNfN29kZ0NsWTB5QzR2RmREQlBpVHFoNDFOQlFYV3IxWVl6Q1B4enlCR0l2eVpNOVNfN29kZ0NsWTB5QzR2RmREQlBpVHFoNDFOQlFYV3IxWVl6Q1B4enlCR0l2eVpNOVNfN29kZ0NsWTB5QzR2RmREQlBpVHFoNDFOQlFYV3IxWVl6Q1B4enlCR0l2eVpNOVNfN29kZ0NsWTB5QzR2RmREQlBpVHFoNDFOQlFYV3IxWVl6Q1B4enlCR0l2eVpNOVNfN29kZ0NsWTB5QzR2RmREQlBpVHFoNDFOQlFYV3IxWVl6Q1B4enlCR0l2eVpNOVNfN29kZ0NsWTB5QzR2RmREQlBpVHFoNDFOQlFYV</a></li>
+</ul></div></div><div class="media-slot"><div class="media-sticky"><aside class="media-panel"><h3>Live &amp; Latest</h3><div class="media-tabs"><button type="button" class="media-tab active" data-i="0">Simply Cyber</button></div><div class="media-frame active"><iframe src="https://www.youtube-nocookie.com/embed/videoseries?list=UUG-48Ki-b6W_siaUkukJOSw" title="Simply Cyber" loading="lazy" allow="encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe><a class="media-open" href="https://www.youtube.com/channel/UCG-48Ki-b6W_siaUkukJOSw/live" target="_blank" rel="noopener">Open on source &rarr;</a></div><h3 class="audio-heading">Daily Audio</h3><div class="audio-card"><div class="audio-label">SANS Stormcast</div><div class="audio-title"><a href="https://isc.sans.edu/podcastdetail/10220" target="_blank" rel="noopener">Holiday IR Planning; Oracle December CSPU; iCloud Private Relay Leak; NemesIIS Worm (Dec 16 2026)</a></div><div class="item-date">Wed, 16 Dec 2026 04:25:11 GMT</div><audio controls preload="none" src="https://traffic.libsyn.com/securitypodcast/10220.mp3"></audio></div><div class="audio-card"><div class="audio-label">Risky Bulletin</div><div class="audio-title"><a href="https://risky.biz/RBNEWS646/" target="_blank" rel="noopener">Risky Bulletin: Dutch ISP replaces 11,000 modems after hack</a></div><div class="item-date">Mon, 14 Dec 2026 11:19:52 +1100</div><audio controls preload="none" src="https://dts.podtrac.com/redirect.mp3/media3.risky.biz/RBNEWS646.mp3"></audio></div></aside></div></div></div>
+</body>
+</html>
