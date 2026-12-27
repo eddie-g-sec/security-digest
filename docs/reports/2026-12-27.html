@@ -1,0 +1,377 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Security Digest — 2026-12-27</title>
+<style>
+@font-face {
+    font-family: 'Mando';
+    src: local('Mando'), url("/media/mandaloretitle.ttf");
+    font-display: swap;
+}
+
+:root {
+    --bg: #181a1b;
+    --surface: rgba(24, 26, 27, 0.6);
+    --surface-2: rgba(255, 255, 255, 0.05);
+    --border: rgba(255, 255, 255, 0.08);
+    --text: #ffffff;
+    --text-dim: rgba(255, 255, 255, 0.65);
+    --text-faint: rgba(255, 255, 255, 0.45);
+    --link: #cce6ff;
+    --sev-critical: #d84a43;
+    --sev-high: #FFA94D;
+    --sev-medium: #FFD43B;
+    --sev-low: #7C8B9A;
+    --sev-unscored: #6B7C93;
+    --row-security: #43d854;
+    --row-breach: #FF8A5B;
+    --row-devsecops: #B98EFF;
+    --row-cloud: #5EA8FF;
+    --mono: "Monaco", "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
+    --display: 'Mando', "Monaco", "SF Mono", Menlo, Consolas, monospace;
+    --shadow-card: 0 0 5px 0 rgba(0, 0, 0, 0.7), 0 6px 20px 0 rgba(0, 0, 0, 0.7);
+    --glow-col: 0 0 2.5px 0 rgba(255, 255, 255, 0.7), 0 3px 10px 0 rgba(255, 255, 255, 0.7);
+}
+
+* { box-sizing: border-box; }
+
+html {
+    margin: 0;
+    padding: 0;
+    background: var(--bg);
+    scroll-behavior: smooth;
+}
+html::before {
+    content: ""; position: fixed; left: 0; top: 0; width: 100%; height: 100vh; height: 100lvh;
+    background-image: linear-gradient(rgba(24, 26, 27, .6), rgba(24, 26, 27, .6)), url("/media/grid2.png");
+    background-position: center bottom; background-size: cover; background-repeat: no-repeat;
+    z-index: -1; pointer-events: none; transform: translateZ(0);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    * { transition: none !important; animation: none !important; }
+}
+
+::selection {
+    background: rgb(204, 230, 255);
+    color: black;
+}
+
+body {
+    font-family: var(--mono);
+    max-width: 1760px;
+    margin: 0 auto;
+    padding: 0 1.25rem 4rem;
+    line-height: 1.6;
+    color: var(--text);
+    background: transparent;
+    font-size: 14px;
+    overflow-x: hidden;
+    overflow-x: clip;
+}
+
+.text-section, .news-column, .media-panel, .audio-card { overflow-wrap: anywhere; }
+
+hr {
+    box-shadow: 0 2px 5px 0 rgba(0, 0, 0, 0.7), 0 6px 20px 0 rgba(0, 0, 0, 0.7);
+}
+
+/* header */
+
+.page-header {
+    padding: 2.5rem 0 1.5rem;
+    margin-bottom: 1rem;
+    text-align: center;
+    animation: slide-in-top 0.8s ease both;
+}
+.page-header .eyebrow {
+    font-family: var(--mono);
+    font-size: 0.72rem;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--text-faint);
+    margin: 0 0 0.5rem;
+}
+h1 {
+    font-family: var(--display);
+    font-size: 2rem;
+    font-weight: normal;
+    margin: 0 0 0.35rem;
+    letter-spacing: 0.04em;
+}
+.page-header .meta { color: var(--text-dim); font-size: 0.8rem; margin: 0; }
+.back-link {
+    display: inline-block; margin: 1rem 0 0; color: var(--text-dim);
+    font-family: var(--mono); font-size: 0.8rem; text-decoration: none;
+    transition: color 0.3s;
+}
+.back-link:hover { color: var(--text); text-decoration: underline; }
+
+/* nav */
+
+.quick-nav {
+    position: sticky; top: 0; z-index: 10;
+    display: flex; justify-content: center; gap: 0.25rem; flex-wrap: wrap;
+    background: rgba(24, 26, 27, 0.94);
+    backdrop-filter: blur(6px);
+    padding: 0.6rem 0;
+    margin-bottom: 2rem;
+    animation: fadeIn 2s ease both;
+}
+.quick-nav a {
+    font-family: var(--mono);
+    font-size: 0.8rem;
+    color: white;
+    text-decoration: none;
+    padding: 0.25em 0.7em;
+    border-radius: 0.25em;
+    background: transparent;
+    transition: all 0.4s ease;
+}
+.quick-nav a:hover { color: black; background: whitesmoke; }
+
+/* section headers */
+
+.row-header {
+    display: flex; align-items: center; gap: 0.7rem;
+    margin: 3.5rem 0 1rem; scroll-margin-top: 4.5rem;
+    animation: float-in-left 0.8s ease both;
+}
+.row-header .dot { width: 8px; height: 8px; border-radius: 50%; flex: none; }
+.row-header h2 {
+    margin: 0; font-family: var(--display); font-size: 1.2rem; font-weight: normal;
+    letter-spacing: 0.08em; color: var(--text); border: none; padding: 0;
+}
+.row-header .count { font-family: var(--mono); font-size: 0.72rem; color: var(--text-faint); }
+.row-security .dot { background: var(--row-security); box-shadow: 0 0 6px var(--row-security); }
+.row-breach .dot { background: var(--row-breach); box-shadow: 0 0 6px var(--row-breach); }
+.row-devsecops .dot { background: var(--row-devsecops); box-shadow: 0 0 6px var(--row-devsecops); }
+.row-cloud .dot { background: var(--row-cloud); box-shadow: 0 0 6px var(--row-cloud); }
+
+/* news columns */
+
+.news-grid-wrapper {
+    overflow-x: auto; -webkit-overflow-scrolling: touch;
+    margin: 0 0 1rem; padding: 0.75rem 0 1.5rem 40px;
+    scrollbar-width: thin; scrollbar-color: rgba(255, 255, 255, 0.15) transparent;
+    -webkit-mask-image: linear-gradient(to right, transparent 0, #000 40px, #000 calc(100% - 40px), transparent 100%);
+    mask-image: linear-gradient(to right, transparent 0, #000 40px, #000 calc(100% - 40px), transparent 100%);
+}
+.news-grid {
+    display: grid; grid-auto-flow: column; grid-auto-columns: 290px;
+    gap: 1.25rem; width: max-content; padding-right: 40px;
+}
+.news-column {
+    position: relative;
+    min-width: 0; display: flex; flex-direction: column; max-height: 560px;
+    background: var(--surface); border: 1px solid rgba(255, 255, 255, 0.12);
+    border-radius: 1em; overflow: hidden;
+    box-shadow: var(--shadow-card);
+    animation: float-in-left 0.8s ease both;
+}
+.news-column::after {
+    content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 36px;
+    background: linear-gradient(to bottom, rgba(24, 26, 27, 0), rgba(24, 26, 27, 0.9));
+    pointer-events: none;
+}
+.news-column h4 {
+    margin: 0; padding: 0.5rem 0.85rem; flex-shrink: 0;
+    font-family: var(--display); font-size: 1rem; font-weight: normal;
+    letter-spacing: 0.15em; color: var(--text-faint);
+    background: var(--surface-2); border-bottom: 1px solid var(--border);
+}
+.news-column ul {
+    list-style: none; margin: 0; padding: 0.5rem 0.85rem 2.25rem;
+    flex: 1; overflow-y: auto;
+    scrollbar-width: thin; scrollbar-color: rgba(255, 255, 255, 0.15) transparent;
+}
+.news-column ul::-webkit-scrollbar { width: 4px; }
+.news-column ul::-webkit-scrollbar-track { background: transparent; }
+.news-column ul::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, 0.15); border-radius: 2px; }
+.news-column li { padding: 0.6rem 0; margin: 0; border-bottom: 1px solid rgba(255, 255, 255, 0.06); }
+.news-column li:last-child { border-bottom: none; }
+.news-column a {
+    color: rgba(255, 255, 255, 0.95); text-decoration: none;
+    font-size: 0.82rem; line-height: 1.5; transition: color 0.2s;
+}
+.news-column a:hover { color: var(--link); }
+.news-column .item-date {
+    display: block; font-family: var(--mono); color: var(--text-faint);
+    font-size: 0.7rem; margin-top: 0.25rem;
+}
+
+/* vulnerability tracking */
+
+h2 {
+    margin: 3.5rem 0 0.6rem; font-family: var(--display); font-size: 1.4rem;
+    font-weight: normal; letter-spacing: 0.06em; color: var(--text);
+    border: none; padding: 0; scroll-margin-top: 4.5rem; text-align: center;
+}
+h2 + p { color: var(--text-dim); margin: 0 auto 1.25rem; max-width: 68ch; }
+h3 {
+    margin: 2rem 0 0.9rem; font-family: var(--display); font-size: 0.95rem; font-weight: normal;
+    letter-spacing: 0.15em; text-transform: uppercase; color: var(--text-faint); border: none;
+}
+p { margin: 0.6rem 0; }
+a { color: var(--link); }
+ul { padding-left: 1.3rem; margin: 0.6rem 0; }
+li { margin: 0.3rem 0; }
+
+.vuln-card {
+    background: var(--surface); border: 1px solid rgba(255, 255, 255, 0.12);
+    border-left: 4px solid var(--sev-unscored);
+    border-radius: 1em; padding: 1rem 1.25rem; margin-bottom: 1.25rem;
+    box-shadow: var(--shadow-card);
+    animation: float-in-left 0.8s ease both;
+}
+.vuln-card.sev-critical { border-left-color: var(--sev-critical); }
+.vuln-card.sev-high { border-left-color: var(--sev-high); }
+.vuln-card.sev-medium { border-left-color: var(--sev-medium); }
+.vuln-card.sev-low { border-left-color: var(--sev-low); }
+.vuln-card-head { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; margin-bottom: 0.7rem; }
+.vuln-system { font-weight: bold; font-size: 0.95rem; color: rgba(255, 255, 255, 0.95); }
+.badge {
+    font-family: var(--mono); font-size: 0.72rem; padding: 0.18rem 0.55rem;
+    border-radius: 0.4em; white-space: nowrap;
+}
+.badge-cve { background: var(--surface-2); color: var(--text-dim); border: 1px solid var(--border); }
+.badge-cvss { color: #181a1b; font-weight: bold; }
+.badge-cvss.sev-critical { background: var(--sev-critical); color: white; }
+.badge-cvss.sev-high { background: var(--sev-high); }
+.badge-cvss.sev-medium { background: var(--sev-medium); }
+.badge-cvss.sev-low { background: var(--sev-low); color: white; }
+.badge-cvss.sev-unscored { background: var(--surface-2); color: var(--text-dim); border: 1px solid var(--border); font-weight: normal; }
+.badge-kev {
+    background: rgba(216, 74, 67, 0.15); color: #ff8b85; border: 1px solid rgba(216, 74, 67, 0.5);
+    text-transform: uppercase; letter-spacing: 0.04em; font-size: 0.68rem;
+}
+.vuln-card-body p { color: var(--text-dim); font-size: 0.82rem; line-height: 1.55; }
+.vuln-card-body strong { color: rgba(255, 255, 255, 0.95); }
+.vuln-card-body ul { font-size: 0.82rem; color: var(--text-dim); }
+.vuln-card-body a { word-break: break-word; }
+h4.mention-group {
+    margin: 1.5rem 0 0.5rem; font-family: var(--display); font-size: 0.95rem; font-weight: normal;
+    letter-spacing: 0.1em; color: var(--text); border: none; background: none; padding: 0;
+}
+
+/* archive */
+
+.archive-list { list-style: none; padding: 0; display: flex; flex-wrap: wrap; justify-content: center; gap: 0.5rem; }
+.archive-list li { margin: 0; }
+.archive-list a {
+    display: inline-block; font-family: var(--mono); font-size: 0.78rem;
+    color: white; text-decoration: none; padding: 0.35rem 0.8rem;
+    border: 1px solid var(--border); border-radius: 0.4em; transition: all 0.4s ease;
+}
+.archive-list a:hover { color: black; background: whitesmoke; border-color: whitesmoke; }
+
+/* animations */
+
+@keyframes slide-in-top {
+    from { opacity: 0; transform: translateY(-40px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+@keyframes float-in-left {
+    from { opacity: 0; transform: translateX(-40px); }
+    to { opacity: 1; transform: translateX(0); }
+}
+@keyframes fadeIn {
+    from { opacity: 0; }
+    to { opacity: 1; }
+}
+
+/* layout: news left, media panel right */
+
+.layout { display: grid; grid-template-columns: minmax(0, 1fr) 440px; gap: 3.5rem; align-items: start; }
+.news-side { min-width: 0; }
+.text-section { max-width: 1180px; margin: 0 auto; }
+.media-slot { align-self: stretch; }
+.media-sticky { position: sticky; top: 0; height: 100vh; display: flex; align-items: center; }
+.media-sticky .media-panel { max-height: calc(100vh - 2rem); overflow-y: auto; width: 100%; }
+.media-panel {
+    background: var(--surface); border: 1px solid rgba(255, 255, 255, 0.12);
+    border-radius: 1em; box-shadow: var(--shadow-card); padding: 0.9rem;
+}
+.media-panel h3 { margin: 0 0 0.6rem; font-family: var(--display); font-weight: normal; letter-spacing: 0.08em; font-size: 1rem; }
+.media-tabs { display: flex; flex-wrap: wrap; gap: 0.4rem; margin-bottom: 0.7rem; }
+.media-tab {
+    font: inherit; font-size: 0.75rem; color: var(--text-dim); background: transparent; cursor: pointer;
+    border: 1px solid rgba(255, 255, 255, 0.12); border-radius: 999px; padding: 0.2rem 0.7rem;
+}
+.media-tab.active, .media-tab:hover { color: black; background: whitesmoke; }
+.media-frame { display: none; }
+.media-frame.active { display: block; }
+.media-frame iframe { width: 100%; aspect-ratio: 16 / 9; border: 0; border-radius: 0.6em; background: #000; display: block; }
+.media-panel .audio-heading { margin: 1.4rem 0 0.4rem; font-family: var(--display); font-weight: normal; letter-spacing: 0.08em; font-size: 1rem; }
+.media-panel > h3:first-child { margin-top: 0; }
+.audio-card { padding: 0.7rem 0; border-top: 1px solid rgba(255, 255, 255, 0.08); }
+.audio-label { font-size: 0.7rem; color: var(--text-faint); letter-spacing: 0.08em; text-transform: uppercase; }
+.audio-title { font-size: 0.8rem; line-height: 1.4; margin: 0.2rem 0; }
+.audio-title a { color: var(--link); text-decoration: none; }
+.audio-card .item-date { font-size: 0.7rem; color: var(--text-faint); }
+.audio-card audio { width: 100%; height: 36px; margin-top: 0.4rem; }
+.media-open { display: inline-block; margin-top: 0.6rem; font-size: 0.75rem; color: var(--link); }
+
+/* responsive */
+
+/* very wide screens: main column centered on the page, media panel in the right margin */
+@media (min-width: 1900px) {
+    body { max-width: none; }
+    .layout { grid-template-columns: minmax(488px, 1fr) minmax(0, 1180px) minmax(488px, 1fr); gap: 0; }
+    .news-side { grid-column: 2; }
+    .media-slot { grid-column: 3; justify-self: end; width: 440px; }
+}
+@media (max-width: 1000px) {
+    .layout { grid-template-columns: minmax(0, 1fr); }
+    .media-slot { order: -1; align-self: auto; }
+    .media-sticky { position: static; height: auto; display: block; }
+    .media-sticky .media-panel { max-width: 480px; margin: 1.25rem auto 0; max-height: none; overflow: visible; }
+}
+@media (max-width: 760px) {
+    h1 { font-size: 1.5rem; }
+    .news-grid { grid-auto-columns: 260px; }
+}
+@media (max-width: 620px) {
+    body { font-size: 13px; }
+    .quick-nav { justify-content: flex-start; overflow-x: auto; flex-wrap: nowrap; }
+    .vuln-card { padding: 0.9rem 1rem; box-shadow: 0 0 3px rgba(0, 0, 0, 0.5), 0 3px 10px rgba(0, 0, 0, 0.5); }
+}
+</style>
+</head>
+<body>
+<div class="layout"><div class="news-side"><a class="back-link" href="../index.html">&larr; All reports</a><div class="page-header"><p class="eyebrow">Daily Digest</p><h1>Security Digest — 2026-12-27</h1></div><nav class="quick-nav">
+<a href="#security-news">Security</a>
+<a href="#breach-news">Breaches</a>
+<a href="#devsecops-news">DevSecOps</a>
+<a href="#cloud-news">Cloud</a>
+<a href="#vuln-tracking">Vulnerabilities</a>
+<a href="#archive">Archive</a>
+</nav><div class="row-header row-security" id="security-news"><span class="dot"></span><h2>Security News</h2><span class="count">15 items</span></div>
+<div class="news-grid-wrapper"><div class="news-grid"><div class="news-column"><h4>BleepingComputer</h4><ul><li><a href="https://www.bleepingcomputer.com/news/security/vodafone-data-breach-exposes-banking-details-of-some-uk-customers/">Vodafone data breach exposes banking details of some UK customers</a><span class="item-date">Sun, 27 Dec 2026 11:40:59 -0500</span></li><li><a href="https://www.bleepingcomputer.com/news/security/rogers-warns-of-data-breach-impacting-internet-and-tv-customers/">Rogers warns of data breach impacting internet and TV customers</a><span class="item-date">Sun, 27 Dec 2026 10:37:46 -0500</span></li><li><a href="https://www.bleepingcomputer.com/news/security/orlando-health-confirms-ai-powered-artex-cyberattack/">Orlando Health confirms disruption caused by AI-powered ARTEX cyberattack</a><span class="item-date">Sat, 26 Dec 2026 11:49:38 -0500</span></li><li><a href="https://www.bleepingcomputer.com/news/security/coinbase-confirms-christmas-day-exploit-after-80-million-in-crypto-withdrawals/">Coinbase confirms Christmas Day exploit after $80 million in crypto withdrawals</a><span class="item-date">Sat, 26 Dec 2026 10:32:34 -0500</span></li><li><a href="https://www.bleepingcomputer.com/news/security/kali-linux-20264-released-with-5-new-tools-gnome-51/">Kali Linux 2026.4 released with 5 new tools, GNOME 51</a><span class="item-date">Sat, 26 Dec 2026 09:31:40 -0500</span></li></ul></div><div class="news-column"><h4>Dark Reading</h4><ul><li><a href="https://www.darkreading.com/events/virtual-event-know-your-attack-surface-getting-ahead-of-cyber-threats">[VIRTUAL EVENT] Know Your Attack Surface: Getting Ahead of Cyber Threats</a><span class="item-date"></span></li></ul></div><div class="news-column"><h4>SANS Internet Storm Center</h4><ul><li><a href="https://isc.sans.edu/diary/rss/33656">Wireshark 5.0.1 Released, (Sun, Dec 27th)</a><span class="item-date">Sun, 27 Dec 2026 09:37:43 GMT</span></li></ul></div><div class="news-column"><h4>Schneier on Security</h4><ul><li><a href="https://www.schneier.com/blog/archives/2026/12/friday-squid-blogging-el-nino-bringing-more-jumbo-squid-to-california.html">Friday Squid Blogging: El Nino Bringing More Jumbo Squid to California</a><span class="item-date">2026-12-25T22:01:45Z</span></li></ul></div><div class="news-column"><h4>The Hacker News</h4><ul><li><a href="https://thehackernews.com/2026/12/nexi-breach-exposes-card-data-from.html">Nexi Breach Exposes Card Data From About 42,000 Transactions, Including Some CVVs</a><span class="item-date">Sat, 26 Dec 2026 14:17:44 +0530</span></li><li><a href="https://thehackernews.com/2026/12/webrtc-skimmer-may-have-stolen-32000.html">WebRTC Skimmer May Have Stolen 32,000+ Supré Customers’ Credit Card Data</a><span class="item-date">Sat, 26 Dec 2026 12:16:11 +0530</span></li><li><a href="https://thehackernews.com/2026/12/interpol-led-cyber-fraud-operation.html">INTERPOL-Led Cyber Fraud Operation Seizes $142 Million, Identifies 5,760 Suspects</a><span class="item-date">Sat, 26 Dec 2026 03:40:54 +0530</span></li><li><a href="https://thehackernews.com/2026/12/attacker-abuses-universitys-firewall-in.html">Attacker Abuses University’s Firewall in WordPress Campaign That Scanned Over 351,000 Sites</a><span class="item-date">Fri, 25 Dec 2026 23:58:52 +0530</span></li></ul></div><div class="news-column"><h4>The Register</h4><ul><li><a href="https://www.theregister.com/software/2026/12/27/former-microsoft-tester-recalls-the-bugs-that-kept-windows-printing-on-hold/5309834">Former Microsoft tester recalls the bugs that kept Windows printing on hold</a><span class="item-date">Sun, 27 Dec 2026 14:28:00 +0000</span></li><li><a href="https://www.theregister.com/hpc/2026/12/27/supercomputing-gets-trendy-as-the-ai-kids-confront-the-same-problems-hpc-boffins-have-been-solving-for-decades/5313276">Supercomputing gets trendy as the AI kids confront the same problems HPC boffins have been solving for decades</a><span class="item-date">Sun, 27 Dec 2026 11:41:00 +0000</span></li><li><a href="https://www.theregister.com/ai-and-ml/2026/12/26/an-amiga-workbench-like-desktop-for-linux-would-be-great-fun-and-other-cool-llm-ideas/5308528">If you must vibe code, here are some projects we&#x27;d like to see</a><span class="item-date">Sat, 26 Dec 2026 08:32:00 +0000</span></li></ul></div></div></div>
+<div class="row-header row-breach" id="breach-news"><span class="dot"></span><h2>Breaches &amp; Incidents</h2><span class="count">25 items</span></div>
+<div class="news-grid-wrapper"><div class="news-grid"><div class="news-column"><h4>Ransomware.live</h4><ul><li><a href="https://www.ransomware.live/id/QmVkZm9yZCBTd2FuIEhvdGVsIGFuZCBUaGVybWFsIFNwYUByaHlzaWRh">🏴‍☠️ Rhysida has just published a new victim : Bedford Swan Hotel and Thermal Spa</a><span class="item-date">Sun, 27 Dec 2026 16:13:24 +0000</span></li><li><a href="https://www.ransomware.live/id/REJFU0xAZW1wZXJhZG9y">🏴‍☠️ Emperador has just published a new victim : DBESL</a><span class="item-date">Sun, 27 Dec 2026 15:21:40 +0000</span></li><li><a href="https://www.ransomware.live/id/YWVvbnNlbWkuY29tQG0zcng">🏴‍☠️ M3rx has just published a new victim : aeonsemi.com</a><span class="item-date">Sun, 27 Dec 2026 14:08:10 +0000</span></li><li><a href="https://www.ransomware.live/id/Q2FybGlzbGUgSGlnaCBTY2hvb2xAcmh5c2lkYQ">🏴‍☠️ Rhysida has just published a new victim : Carlisle High School</a><span class="item-date">Sun, 27 Dec 2026 13:19:47 +0000</span></li><li><a href="https://www.ransomware.live/id/T25lZmllbGRAcWlsaW4">🏴‍☠️ Qilin has just published a new victim : Onefield</a><span class="item-date">Sun, 27 Dec 2026 13:18:56 +0000</span></li><li><a href="https://www.ransomware.live/id/UHJlbWllciBTdG9uZXdvcmtzQHFpbGlu">🏴‍☠️ Qilin has just published a new victim : Premier Stoneworks</a><span class="item-date">Sun, 27 Dec 2026 13:17:34 +0000</span></li><li><a href="https://www.ransomware.live/id/YWxpcmliaW8uY29tQGV2ZXJzdGFrZQ">🏴‍☠️ Everstake has just published a new victim : aliribio.com</a><span class="item-date">Sun, 27 Dec 2026 11:36:59 +0000</span></li><li><a href="https://www.ransomware.live/id/VmVudHVyYSBTZWN1cml0aWVzIExpbWl0ZWRAQW1taXQ">🏴‍☠️ Ammit has just published a new victim : Ventura Securities Limited</a><span class="item-date">Sun, 27 Dec 2026 11:17:26 +0000</span></li><li><a href="https://www.ransomware.live/id/VW5pdGVkIEJheSBDb21tdW5pdHkgQ3JlZGl0IFVuaW9uQG5pdHJvZ2Vu">🏴‍☠️ Nitrogen has just published a new victim : United Bay Community Credit Union</a><span class="item-date">Sun, 27 Dec 2026 11:08:22 +0000</span></li><li><a href="https://www.ransomware.live/id/VXJvbG9naWMgU3BlY2lhbGlzdHNAbml0cm9nZW4">🏴‍☠️ Nitrogen has just published a new victim : Urologic Specialists</a><span class="item-date">Sun, 27 Dec 2026 11:08:22 +0000</span></li><li><a href="https://www.ransomware.live/id/RCZXIEZpbmUgUGFja0BuaXRyb2dlbg">🏴‍☠️ Nitrogen has just published a new victim : D&amp;W Fine Pack</a><span class="item-date">Sun, 27 Dec 2026 11:08:22 +0000</span></li><li><a href="https://www.ransomware.live/id/RElDS0lOU09OIFdSSUdIVCBQTExDQFggQ29ycA">🏴‍☠️ X corp has just published a new victim : DICKINSON WRIGHT PLLC</a><span class="item-date">Sun, 27 Dec 2026 11:07:35 +0000</span></li><li><a href="https://www.ransomware.live/id/Tk9SRFNUUk9NQFggQ29ycA">🏴‍☠️ X corp has just published a new victim : NORDSTROM</a><span class="item-date">Sun, 27 Dec 2026 11:07:31 +0000</span></li><li><a href="https://www.ransomware.live/id/QU1FUklDQU4gRVFVSVRZQFggQ29ycA">🏴‍☠️ X corp has just published a new victim : AMERICAN EQUITY</a><span class="item-date">Sun, 27 Dec 2026 11:07:30 +0000</span></li><li><a href="https://www.ransomware.live/id/T1VUUkVBQ0ggQUlAWCBDb3Jw">🏴‍☠️ X corp has just published a new victim : OUTREACH AI</a><span class="item-date">Sun, 27 Dec 2026 11:07:26 +0000</span></li></ul></div><div class="news-column"><h4>Security Affairs</h4><ul><li><a href="https://securityaffairs.com/206609/breaking-news/security-affairs-malware-newsletter-round-128.html">SECURITY AFFAIRS MALWARE NEWSLETTER ROUND 128</a><span class="item-date">Sun, 27 Dec 2026 16:17:04 +0000</span></li><li><a href="https://securityaffairs.com/206578/breaking-news/security-affairs-newsletter-round-610-by-pierluigi-paganini-international-edition-2.html">Security Affairs newsletter Round 610 by Pierluigi Paganini – INTERNATIONAL EDITION</a><span class="item-date">Sun, 27 Dec 2026 14:51:56 +0000</span></li><li><a href="https://securityaffairs.com/206556/ai/orlando-health-confirms-artex-ai-cyberattack-behind-hospital-it-outage.html">Orlando Health Confirms Artex AI Cyberattack Behind Hospital IT Outage</a><span class="item-date">Sun, 27 Dec 2026 08:21:10 +0000</span></li><li><a href="https://securityaffairs.com/206545/hacking/ai-powered-cyberattacks-hit-more-than-50-chinese-payment-firms.html">AI-Powered Cyberattacks Hit More Than 50 Chinese Payment Firms</a><span class="item-date">Sun, 27 Dec 2026 00:02:40 +0000</span></li><li><a href="https://securityaffairs.com/206516/security/linux-tcp-exploit-chains-two-old-kernel-bugs-to-gain-remote-root-access.html">Linux TCP Exploit Chains Two Old Kernel Bugs to Gain Remote Root Access</a><span class="item-date">Sat, 26 Dec 2026 18:02:12 +0000</span></li><li><a href="https://securityaffairs.com/206492/cyber-warfare-2/lazarus-rewrites-blindingcan-backdoor-after-intrusion-in-japan.html">Lazarus Rewrites BLINDINGCAN Backdoor After Intrusion in Japan</a><span class="item-date">Sat, 26 Dec 2026 14:24:13 +0000</span></li><li><a href="https://securityaffairs.com/206448/security/cve-2026-159651-google-uncovers-hidden-root-backdoor-in-linux-anacron.html">CVE-2026-159651: Google Uncovers Hidden Root Backdoor in Linux Anacron</a><span class="item-date">Sat, 26 Dec 2026 07:40:51 +0000</span></li><li><a href="https://securityaffairs.com/206468/cyber-crime/attackers-exploit-coinbase-software-flaw-to-steal-85-million.html">Attackers Exploit Coinbase Software Flaw to Steal $85 million</a><span class="item-date">Fri, 25 Dec 2026 23:24:29 +0000</span></li><li><a href="https://securityaffairs.com/206387/cyber-crime/from-the-russian-business-network-to-modern-cybercrime-empires.html">From the Russian Business Network to Modern Cybercrime Empires</a><span class="item-date">Fri, 25 Dec 2026 19:02:42 +0000</span></li><li><a href="https://securityaffairs.com/206405/data-breach/nexi-confirms-data-breach-involving-payment-card-details-and-some-cvvs.html">Nexi Confirms Data Breach Involving Payment Card Details and Some CVVs</a><span class="item-date">Fri, 25 Dec 2026 17:35:40 +0000</span></li></ul></div></div></div>
+<div class="row-header row-devsecops" id="devsecops-news"><span class="dot"></span><h2>DevSecOps News</h2><span class="count">0 items</span></div>
+<p><em>No news items collected this run.</em></p>
+<div class="row-header row-cloud" id="cloud-news"><span class="dot"></span><h2>Cloud News</h2><span class="count">4 items</span></div>
+<div class="news-grid-wrapper"><div class="news-grid"><div class="news-column"><h4>Google Cloud Blog</h4><ul><li><a href="https://cloud.google.com/blog/topics/hybrid-cloud/develop-for-behind-the-air-gap-with-gdc-sandbox/">Build in the cloud, ship behind the air gap: Cloud-speed DevX with GDC Sandbox</a><span class="item-date"></span></li><li><a href="https://cloud.google.com/blog/topics/hybrid-cloud/high-side-devx-with-antigravity-on-google-distributed-cloud/">Code behind the air gap, ship at cloud speed: High-side DevX with Google Antigravity on Google Distributed Cloud</a><span class="item-date"></span></li></ul></div><div class="news-column"><h4>The New Stack</h4><ul><li><a href="https://thenewstack.io/perplexity-agents-faster-sessions/">Perplexity’s AI agents audit its code every morning — session switching is now 37% faster</a><span class="item-date">Sat, 26 Dec 2026 15:00:00 +0000</span></li><li><a href="https://thenewstack.io/ruby-ai-agent-debugger/">An AI coding agent was asked to debug a failing Ruby test — it debugged the wrong program instead</a><span class="item-date">Fri, 25 Dec 2026 20:09:27 +0000</span></li></ul></div></div></div><div class="text-section"><h2 id="vuln-tracking" style="scroll-margin-top:4.5rem;">Scoped Vulnerability Tracking</h2><h2>Cloud Security</h2>
+<p>No CISA KEV‑confirmed vulnerabilities were identified in the current Cloud Security landscape, indicating no immediate exploitation risk.</p>
+<h3>Formal Vulnerabilities</h3>
+<p>No formal vulnerabilities were identified in the current Cloud Security scope.</p>
+<h3>News &amp; Community Mentions</h3>
+<h4 class="mention-group">AWS</h4>
+<p>• U.S. officials are considering a three‑day patch rule following Anthropic’s Mythos incident (Source: news.google.com) – <a href="https://news.google.com/rss/articles/CBMiwgFBVV95cUxQQTNPY0Vmck1zOWJYOFlSODh3TURqbkY2OVlDY1hpQjNZV01KRjJxMkp0cFo4TGUxbklJclBxMjRGeFhJdDZ1LVpnWTdsOUhuZFhnWkpncmM4eVJnSkxMd1I2c0NYWnRCWkFiSmhOQzFfX3M1eUlGbERuc0VUNng2Ulc2bUVPVTJzbEVkRUxEQXpoTnMxMHdadW1BNG5wZVpHbDJJM2JCUERMN1Rhazh5SFJKZ1dkU1pxNkVrYXNZX3JYUQ?oc=5">https://news.google.com/rss/articles/CBMiwgFBVV95cUxQQTNPY0Vmck1zOWJYOFlSODh3TURqbkY2OVlDY1hpQjNZV01KRjJxMkp0cFo4TGUxbklJclBxMjRGeFhJdDZ1LVpnWTdsOUhuZFhnWkpncmM4eVJnSkxMd1I2c0NYWnRCWkFiSmhOQzFfX3M1eUlGbERuc0VUNng2Ulc2bUVPVTJzbEVkRUxEQXpoTnMxMHdadW1BNG5wZVpHbDJJM2JCUERMN1Rhazh5SFJKZ1dkU1pxNkVrYXNZX3JYUQ?oc=5</a></p>
+<h4 class="mention-group">Microsoft Azure</h4>
+<p>• AWS‑Azure Interconnect is now generally available across three regions at 100 Gbps (Source: news.google.com) – <a href="https://news.google.com/rss/articles/CBMifkFVX3lxTE8tVWlWQnZTZ1lHeXNOX0tMbjlnSUY4SFZoM0xNbk0xTlFxUGtPSlZHMzN4bEEwOTNFeXBXaWpOeGwzVXFEMFFPWUpKNl9PdjBIUnZxQ0xGdUlMMnR6dk9vd2FScDVXTXRFV0dCc05JcXVIZzQzR1VHVkxoeVdlUQ?oc=5">https://news.google.com/rss/articles/CBMifkFVX3lxTE8tVWlWQnZTZ1lHeXNOX0tMbjlnSUY4SFZoM0xNbk0xTlFxUGtPSlZHMzN4bEEwOTNFeXBXaWpOeGwzVXFEMFFPWUpKNl9PdjBIUnZxQ0xGdUlMMnR6dk9vd2FScDVXTXRFV0dCc05JcXVIZzQzR1VHVkxoeVdlUQ?oc=5</a></p>
+<p>• Adminer 6.3.4 fixes a critical flaw while the Docker image lags behind (Source: news.google.com) – <a href="https://news.google.com/rss/articles/CBMiO0FVX3lxTE9OZ2J6Y1psS1dDSTNjdm1INDJ6YVA4TzY0QWV2dG42TjUyZGxuTnI5Z0xGcFV2SFRoZllN?oc=5">https://news.google.com/rss/articles/CBMiO0FVX3lxTE9OZ2J6Y1psS1dDSTNjdm1INDJ6YVA4TzY0QWV2dG42TjUyZGxuTnI5Z0xGcFV2SFRoZllN?oc=5</a></p>
+<h4 class="mention-group">Kubernetes</h4>
+<p>• CAPZ exposes four Azure identity bugs, two rated CVSS 9.9 (Source: news.google.com) – <a href="https://news.google.com/rss/articles/CBMihAFBVV95cUxPeEl5V1VOaVF3X3hVOVZma1lhNnBaY3YxMlFpclpXSU00REJRelRVLWhqTl9DSXdKam5KYXgxdGFIbW9MT0JicW1tOXMtNTA1ZFlzMmxwZzlUZk9TdEpqZ2VFQjJwUVBHVGZ1Wk9ONXRsOHdkbHdlc2thN1MwaGExVmpFLWE?oc=5">https://news.google.com/rss/articles/CBMihAFBVV95cUxPeEl5V1VOaVF3X3hVOVZma1lhNnBaY3YxMlFpclpXSU00REJRelRVLWhqTl9DSXdKam5KYXgxdGFIbW9MT0JicW1tOXMtNTA1ZFlzMmxwZzlUZk9TdEpqZ2VFQjJwUVBHVGZ1Wk9ONXRsOHdkbHdlc2thN1MwaGExVmpFLWE?oc=5</a></p>
+<p>• Aikido Security highlights top Prisma Cloud alternatives for cloud security (Source: news.google.com) – <a href="https://news.google.com/rss/articles/CBMiY0FVX3lxTE0teThBMWN4T1gzSVoycEJYVUF1bTd2cnFYT21Eb1R4WjA1NmdyZmdtM3ZFdDFnajdrWnp5NktWSGR4VUVad1owUzZqX1VLRWh6SXdtM3FvSFBSdkVoc1kxc2dKOA?oc=5">https://news.google.com/rss/articles/CBMiY0FVX3lxTE0teThBMWN4T1gzSVoycEJYVUF1bTd2cnFYT21Eb1R4WjA1NmdyZmdtM3ZFdDFnajdrWnp5NktWSGR4VUVad1owUzZqX1VLRWh6SXdtM3FvSFBSdkVoc1kxc2dKOA?oc=5</a></p>
+<h4 class="mention-group">Docker</h4>
+<p>• Adminer 6.3.4 fixes a critical security vulnerability (Source: news.google.com) – <a href="https://news.google.com/rss/articles/CBMivgFBVV95cUxOQ3E2OVpOc2ZsVUpQeEtsVDZNZUdmZXZzTy1WdWIwZFo4QWdDcEIwUjRGUDdKSnZtejdQdEs1OE5xT1VFOUM2cURFcXktMFBuTnJmUnE4a1cyT2xBaHlkelE0N2Y5TFJVOGc1TTVRczZ2ajlnNTZuZTFfVGxsSTM5eF9PRFNxejYzZjVtcTBKdlRTVEpqcDdKVEVMWkRhUGNMdHFzblpObEV0a3hmbEdlcHMyVGlZWHBpRDZvOENB?oc=5">https://news.google.com/rss/articles/CBMivgFBVV95cUxOQ3E2OVpOc2ZsVUpQeEtsVDZNZUdmZXZzTy1WdWIwZFo4QWdDcEIwUjRGUDdKSnZtejdQdEs1OE5xT1VFOUM2cURFcXktMFBuTnJmUnE4a1cyT2xBaHlkelE0N2Y5TFJVOGc1TTVRczZ2ajlnNTZuZTFfVGxsSTM5eF9PRFNxejYzZjVtcTBKdlRTVEpqcDdKVEVMWkRhUGNMdHFzblpObEV0a3hmbEdlcHMyVGlZWHBpRDZvOENB?oc=5</a></p>
+<p>• Uptime Kuma’s Apprise notification argument injection can trigger server requests and code execution, urging an upgrade (Source: news.google.com) – <a href="https://news.google.com/rss/articles/CBMiwAFBVV95cUxNU1FMOHpGMGlPSmJPWndOb1ZkdnVJWjkxXzN2MjN4SFZ5UHhWOFcxaU9MRk1pTEJ0Y29hLWpSQlp5MHhSbjZfaGZNZkg4ZE93VUI5WlpwcGFrS1k5MXIwNGgwRVNCRW1HNXlGaTV3U0gxY0dDWlg2d2VaOXVBUjFvLU85OVhGSThhT1VlSlV6Vnh0by16dmpEZG9MTE8tVnVvTmZxZmt5WHFKS0hOR2xyUlllbjh6ZEZVSnVHWGF1b3U?oc=5">https://news.google.com/rss/articles/CBMiwAFBVV95cUxNU1FMOHpGMGlPSmJPWndOb1ZkdnVJWjkxXzN2MjN4SFZ5UHhWOFcxaU9MRk1pTEJ0Y29hLWpSQlp5MHhSbjZfaGZNZkg4ZE93VUI5WlpwcGFrS1k5MXIwNGgwRVNCRW1HNXlGaTV3U0gxY0dDWlg2d2VaOXVBUjFvLU85OVhGSThhT1VlSlV6Vnh0by16dmpEZG9MTE8tVnVvTmZxZmt5WHFKS0hOR2xyUlllbjh6ZEZVSnVHWGF1b3U?oc=5</a></p>
+<p>• Axigen Mail Server’s predictable password recovery tokens can lead to account takeover, prompting an upgrade (Source: news.google.com) – <a href="https://news.google.com/rss/articles/CBMiyAFBVV95cUxQSE1KTnFVa0g3U19falJEQmtucC1iMkFzd3E4SmxYU3Z">https://news.google.com/rss/articles/CBMiyAFBVV95cUxQSE1KTnFVa0g3U19falJEQmtucC1iMkFzd3E4SmxYU3Z</a></p></div></div><div class="media-slot"><div class="media-sticky"><aside class="media-panel"><h3>Live &amp; Latest</h3><div class="media-tabs"><button type="button" class="media-tab active" data-i="0">Simply Cyber</button></div><div class="media-frame active"><iframe src="https://www.youtube-nocookie.com/embed/videoseries?list=UUG-48Ki-b6W_siaUkukJOSw" title="Simply Cyber" loading="lazy" allow="encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe><a class="media-open" href="https://www.youtube.com/channel/UCG-48Ki-b6W_siaUkukJOSw/live" target="_blank" rel="noopener">Open on source &rarr;</a></div><h3 class="audio-heading">Daily Audio</h3><div class="audio-card"><div class="audio-label">SANS Stormcast</div><div class="audio-title"><a href="https://isc.sans.edu/podcastdetail/10230" target="_blank" rel="noopener">1.1.1.1 Blocked in Belgium; Apple Emergency Patch; skills.sh Infostealer; Good Bye (Dec 23rd, 2026)</a></div><div class="item-date">Wed, 23 Dec 2026 02:00:02 GMT</div><audio controls preload="none" src="https://traffic.libsyn.com/securitypodcast/10230.mp3"></audio></div><div class="audio-card"><div class="audio-label">Risky Bulletin</div><div class="audio-title"><a href="https://risky.biz/RBNEWS648/" target="_blank" rel="noopener">Risky Bulletin: Your fancy keyboard may get you pwned</a></div><div class="item-date">Fri, 18 Dec 2026 15:02:10 +1100</div><audio controls preload="none" src="https://dts.podtrac.com/redirect.mp3/media3.risky.biz/RBNEWS648.mp3"></audio></div></aside></div></div></div>
+</body>
+</html>
